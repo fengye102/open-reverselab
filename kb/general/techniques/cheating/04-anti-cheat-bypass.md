@@ -1,4 +1,4 @@
----
+﻿---
 id: "general/cheating/04-anti-cheat-bypass"
 title: "反作弊系统绕过"
 title_en: "Anti-Cheat System Bypass"

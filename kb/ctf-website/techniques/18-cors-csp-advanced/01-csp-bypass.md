@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/18-cors-csp-advanced/01-csp-bypass"
 title: "CSP 绕过全技术栈"
 title_en: "CSP Bypass Complete Techniques"

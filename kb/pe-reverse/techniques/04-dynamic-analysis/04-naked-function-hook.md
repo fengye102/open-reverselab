@@ -1,4 +1,4 @@
----
+﻿---
 id: "pe-reverse/04-dynamic-analysis/04-naked-function-hook"
 title: "Naked 函数 Hook（内联汇编）"
 title_en: "Naked Function Hook (Inline Assembly)"

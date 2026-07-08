@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/01-recon/captcha-bypass"
 title: "验证码绕过技术与自动化"
 title_en: "CAPTCHA Bypass Techniques and Automation"

@@ -1,4 +1,4 @@
----
+﻿---
 id: "pe-reverse/04-dynamic-analysis/01-dll-injection"
 title: "DLL 注入三模式"
 title_en: "DLL Injection: Three Patterns"

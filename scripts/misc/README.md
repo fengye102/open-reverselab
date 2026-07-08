@@ -1,4 +1,4 @@
-# Misc Scripts
+﻿# Misc Scripts
 
 通用/环境维护脚本。
 

@@ -1,4 +1,4 @@
-# 给 AI 的安装提示词
+﻿# 给 AI 的安装提示词
 
 把下面整段复制给 Codex / Claude Code / 其他 AI Agent，让它帮你完成 ReverseLab 首次安装和检查。
 

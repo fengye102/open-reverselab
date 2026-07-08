@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/02-auth/jwt/06-claim-missing"
 title: "JWT Claim 验证缺失 & Token 混用"
 title_en: "JWT Claim Validation Missing and Token Confusion"

@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/22-dos/02-resource-exhaustion"
 title: "Resource Exhaustion & Algorithm Complexity Attacks"
 title_en: "Resource Exhaustion & Algorithm Complexity Attacks"

@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/24-database/02-sqli-advanced"
 title: "Advanced SQLi & WAF Bypass — 高级注入与绕过技术"
 title_en: "Advanced SQLi & WAF Bypass"

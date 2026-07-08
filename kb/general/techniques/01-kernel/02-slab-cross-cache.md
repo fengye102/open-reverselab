@@ -1,4 +1,4 @@
----
+﻿---
 id: "general/01-kernel/02-slab-cross-cache"
 title: "Slab 跨缓存释放：KFENCE 精确大小报告导致 SKB head 释放到错误缓存"
 title_en: "Slab Cross-Cache Free: KFENCE Exact Size Report Frees SKB Head into Wrong Cache"

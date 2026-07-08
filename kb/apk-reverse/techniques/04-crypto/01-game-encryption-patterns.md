@@ -1,4 +1,4 @@
----
+﻿---
 id: "apk-reverse/04-crypto/01-game-encryption-patterns"
 title: "游戏数据加解密识别与绕过"
 title_en: "Game Data Encryption Identification and Bypass"

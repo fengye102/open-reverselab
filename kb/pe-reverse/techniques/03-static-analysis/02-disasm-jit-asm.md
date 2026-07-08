@@ -1,4 +1,4 @@
----
+﻿---
 id: "pe-reverse/03-static-analysis/02-disasm-jit-asm"
 title: "反汇编（Zydis）与 JIT 汇编（Xbyak）"
 title_en: "Disassembly (Zydis) and JIT Assembly (Xbyak)"

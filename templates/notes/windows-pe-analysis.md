@@ -1,4 +1,4 @@
-# Windows PE Analysis: <name>
+﻿# Windows PE Analysis: <name>
 
 ## 1. Basic Info
 

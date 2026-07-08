@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/02-auth/jwt/04-kid-injection"
 title: "JWT `kid` 参数注入"
 title_en: "JWT kid Parameter Injection"

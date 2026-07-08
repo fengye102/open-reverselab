@@ -1,4 +1,4 @@
----
+﻿---
 id: "pe-reverse/03-static-analysis/05-dynamic-api-resolution"
 title: "动态 API 解析链还原"
 title_en: "Dynamic API Resolution Chain Recovery"

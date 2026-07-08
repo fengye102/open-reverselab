@@ -1,4 +1,4 @@
-# Rule Templates
+﻿# Rule Templates
 
 检测规则模板。
 

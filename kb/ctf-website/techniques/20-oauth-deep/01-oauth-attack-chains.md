@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/20-oauth-deep/01-oauth-attack-chains"
 title: "OAuth 2.0 攻击全链"
 title_en: "OAuth 2.0 Attack Chains"

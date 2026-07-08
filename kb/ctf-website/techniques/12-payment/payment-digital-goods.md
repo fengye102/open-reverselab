@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/12-payment/payment-digital-goods"
 title: "Payment Digital Goods & IAP — 虚拟商品/内购攻击手册"
 title_en: "Digital Goods & IAP Attack Manual — iOS/Android Receipt Bypass and Virtual Currency Exploits"

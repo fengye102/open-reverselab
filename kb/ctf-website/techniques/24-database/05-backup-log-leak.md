@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/24-database/05-backup-log-leak"
 title: "Database Backup & Log Leak — 数据库备份与日志泄露"
 title_en: "Database Backup & Log Leak — Backup Files & Log Exposure"

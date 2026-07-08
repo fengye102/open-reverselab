@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/02-auth/jwt/05-jku-x5u-abuse"
 title: "JWT `jku` / `x5u` 密钥源劫持"
 title_en: "JWT jku / x5u Key Source Hijacking"

@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/17-api-attacks/01-api-discovery-leak"
 title: "API 发现与信息泄露 — Swagger、GraphQL、Source Map 与移动端提取"
 title_en: "API Discovery and Information Disclosure — Swagger, GraphQL, Source Maps, and Mobile Extraction"

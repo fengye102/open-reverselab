@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/24-database/06-card-platform"
 title: "Card-Selling Platform Exploitation — 自动发卡平台攻击手册"
 title_en: "Card-Selling Platform Exploitation — Auto CDK Platform Attack Handbook"

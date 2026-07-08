@@ -1,4 +1,4 @@
-# Boards Index
+﻿# Boards Index
 
 每个 board 对应一个分析领域。进入具体 board 前先阅读其 `README.md` 和 `AI-USAGE.md`。
 

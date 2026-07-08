@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/15-mass-assignment/02-parameter-tampering"
 title: "参数篡改全链 — 价格/数量/优惠券/竞态深度攻击"
 title_en: "Parameter Tampering Full Chain — Price/Quantity/Coupon/Race Condition Deep Attacks"

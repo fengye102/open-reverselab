@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/02-auth/jwt/02-algorithm-confusion"
 title: "JWT 算法混淆 (Algorithm Confusion)"
 title_en: "JWT Algorithm Confusion Attack"

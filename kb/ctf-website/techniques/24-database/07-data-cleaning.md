@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/24-database/07-data-cleaning"
 title: "Database Dump Cleaning — 泄露数据清洗方法论"
 title_en: "Database Dump Cleaning — Leaked Data Cleaning Methodology"

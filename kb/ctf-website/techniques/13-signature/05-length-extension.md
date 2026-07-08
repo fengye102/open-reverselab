@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/13-signature/05-length-extension"
 title: "Hash Length Extension 攻击 — 深度技术手册"
 title_en: "Hash Length Extension Attacks — Deep Technical Manual"

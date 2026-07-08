@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/09-cve/03-cpanel-caldav-traversal"
 title: "cPanel CalDAV 预认证路径穿越（CVE-2026-29205）"
 title_en: "cPanel CalDAV Pre-Auth Path Traversal (CVE-2026-29205)"

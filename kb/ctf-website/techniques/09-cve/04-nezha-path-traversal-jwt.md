@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/09-cve/04-nezha-path-traversal-jwt"
 title: "Nezha Monitoring：路径遍历 + JWT 伪造管理员接管（CVE-2026-53519）"
 title_en: "Nezha Monitoring: Path Traversal + JWT Forgery Admin Takeover (CVE-2026-53519)"

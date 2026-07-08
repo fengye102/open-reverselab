@@ -1,4 +1,4 @@
----
+﻿---
 id: "pe-reverse/04-dynamic-analysis/07-direct-syscall"
 title: "Direct Syscall：绕过用户态 Hook"
 title_en: "Direct Syscall: Bypassing User-Mode Hooks"

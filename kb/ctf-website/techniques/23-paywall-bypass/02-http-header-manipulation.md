@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/23-paywall-bypass/02-http-header-manipulation"
 title: "HTTP 请求头伪装"
 title_en: "HTTP Header Spoofing"

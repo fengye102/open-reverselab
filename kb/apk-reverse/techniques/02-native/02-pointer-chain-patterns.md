@@ -1,4 +1,4 @@
----
+﻿---
 id: "apk-reverse/02-native/02-pointer-chain-patterns"
 title: "指针链遍历模式"
 title_en: "Pointer Chain Traversal Patterns"

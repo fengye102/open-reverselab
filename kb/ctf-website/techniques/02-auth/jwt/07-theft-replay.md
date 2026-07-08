@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/02-auth/jwt/07-theft-replay"
 title: "JWT 窃取、重放与持久化"
 title_en: "JWT Theft, Replay, and Persistence"

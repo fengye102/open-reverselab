@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/24-database/04-config-exposure"
 title: "Database Config Exposure — 数据库配置泄露"
 title_en: "Database Config Exposure — Configuration & Credential Leaks"

@@ -1,4 +1,4 @@
-# Boards AI Usage
+﻿# Boards AI Usage
 
 AI 进入 boards 后，先读取目标 board 下的 `AI-USAGE.md`，然后按该 board 的流程推进。
 

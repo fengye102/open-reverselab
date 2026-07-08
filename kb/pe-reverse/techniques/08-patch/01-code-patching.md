@@ -1,4 +1,4 @@
----
+﻿---
 id: "pe-reverse/08-patch/01-code-patching"
 title: "代码 Patch 与字节修改"
 title_en: "Code Patching and Byte Modification"

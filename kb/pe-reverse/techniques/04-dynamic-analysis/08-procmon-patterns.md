@@ -1,4 +1,4 @@
----
+﻿---
 id: "pe-reverse/04-dynamic-analysis/08-procmon-patterns"
 title: "Procmon 行为监控与过滤"
 title_en: "Procmon Behavior Monitoring and Filtering"

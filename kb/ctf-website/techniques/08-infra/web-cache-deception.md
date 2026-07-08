@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/08-infra/web-cache-deception"
 title: "Web Cache Deception"
 title_en: "Web Cache Deception"

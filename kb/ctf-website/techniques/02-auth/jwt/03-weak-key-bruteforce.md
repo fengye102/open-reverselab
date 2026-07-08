@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/02-auth/jwt/03-weak-key-bruteforce"
 title: "JWT 弱 HMAC 密钥爆破"
 title_en: "JWT Weak HMAC Key Bruteforce"

@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/09-cve/01-browser-sandbox-escape"
 title: "Blink UAF：CSSFontFeatureValuesMap 迭代器悬空指针（CVE-2026-2441）"
 title_en: "Blink UAF: CSSFontFeatureValuesMap Iterator Dangling Pointer (CVE-2026-2441)"

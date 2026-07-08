@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/16-rate-limit/01-rate-limit-bypass"
 title: "速率限制绕过 — IP 轮换、Header 操纵与应用层绕过"
 title_en: "Rate Limit Bypass — IP Rotation, Header Manipulation & Application-Layer Bypass"

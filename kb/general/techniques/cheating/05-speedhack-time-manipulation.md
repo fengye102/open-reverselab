@@ -1,4 +1,4 @@
----
+﻿---
 id: "general/cheating/05-speedhack-time-manipulation"
 title: "加速/时间操控"
 title_en: "Speedhack / Time Manipulation"

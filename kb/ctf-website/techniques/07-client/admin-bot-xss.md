@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/07-client/admin-bot-xss"
 title: "Admin Bot / XSS 实战"
 title_en: "Admin Bot / XSS Practical Guide"

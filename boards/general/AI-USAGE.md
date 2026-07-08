@@ -1,4 +1,4 @@
-# General AI Usage
+﻿# General AI Usage
 
 跨平台通用安全/逆向分析的 AI 工作约定。
 

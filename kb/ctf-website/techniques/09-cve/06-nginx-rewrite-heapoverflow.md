@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/09-cve/06-nginx-rewrite-heapoverflow"
 title: "NGINX rewrite 模块：set 缓冲区长度错配堆溢出（CVE-2026-42945）"
 title_en: "NGINX rewrite Module: set Buffer Length Mismatch Heap Overflow (CVE-2026-42945)"

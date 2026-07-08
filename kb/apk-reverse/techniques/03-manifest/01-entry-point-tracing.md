@@ -1,4 +1,4 @@
----
+﻿---
 id: "apk-reverse/03-manifest/01-entry-point-tracing"
 title: "入口点追踪与组件分析"
 title_en: "Entry Point Tracing and Component Analysis"

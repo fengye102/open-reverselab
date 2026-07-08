@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/14-idor/02-bac-business-logic"
 title: "功能级访问控制缺失 (BAC) — 垂直越权与业务逻辑绕过"
 title_en: "Broken Access Control (BAC) — Vertical Privilege Escalation & Business Logic Bypass"

@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/20-oauth-deep/02-session-fixation-attacks"
 title: "Session 固定与 SSO 劫持"
 title_en: "Session Fixation and SSO Hijacking"

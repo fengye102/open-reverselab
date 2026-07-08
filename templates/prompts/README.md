@@ -1,4 +1,4 @@
-# Prompt Templates
+﻿# Prompt Templates
 
 可复制给 Codex、Claude Code 或其他 AI Agent 的提示词模板。
 

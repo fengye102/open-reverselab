@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/12-payment/platform-fingerprints"
 title: "PHP 发卡/电商平台指纹库"
 title_en: "PHP Card-Issuing / E-Commerce Platform Fingerprint Library"

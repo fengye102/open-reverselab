@@ -1,4 +1,4 @@
-# Knowledge Base
+﻿# Knowledge Base
 
 AI 使用说明：[AI-USAGE.md](AI-USAGE.md)
 

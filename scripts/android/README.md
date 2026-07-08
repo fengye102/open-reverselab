@@ -1,4 +1,4 @@
-# Android Scripts
+﻿# Android Scripts
 
 Android 分析脚本。
 

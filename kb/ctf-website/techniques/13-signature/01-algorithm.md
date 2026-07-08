@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/13-signature/01-algorithm"
 title: "Signature Algorithm Attacks — 签名算法降级/混淆/None 攻击深度手册"
 title_en: "Signature Algorithm Attacks — Algorithm Downgrade, Confusion & None Attack Deep Manual"

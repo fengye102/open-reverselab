@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/23-paywall-bypass/04-content-extraction"
 title: "内容提取 — JSON-LD / Next.js / archive.is"
 title_en: "Content Extraction — JSON-LD / Next.js / archive.is"

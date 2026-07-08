@@ -1,4 +1,4 @@
-# Android APK Analysis: <name>
+﻿# Android APK Analysis: <name>
 
 ## 1. Basic Info
 

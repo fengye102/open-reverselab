@@ -1,4 +1,4 @@
-# Knowledge Base AI Usage
+﻿# Knowledge Base AI Usage
 
 `kb/` 是可复用战术知识库，不是单个 case 的证据目录。
 

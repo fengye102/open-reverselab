@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/23-paywall-bypass/05-dom-css-manipulation"
 title: "DOM / CSS / Storage 操作"
 title_en: "DOM / CSS / Storage Manipulation"

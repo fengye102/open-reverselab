@@ -1,4 +1,4 @@
----
+﻿---
 id: "pe-reverse/04-dynamic-analysis/02-trampoline-detour"
 title: "Trampoline Hook（函数劫持）"
 title_en: "Trampoline Hook (Function Hijacking)"

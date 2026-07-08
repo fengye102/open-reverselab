@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/18-cors-csp-advanced/02-xs-leaks-browser-sidechannels"
 title: "XS-Leaks 浏览器侧信道攻击"
 title_en: "XS-Leaks Browser Side-Channel Attacks"

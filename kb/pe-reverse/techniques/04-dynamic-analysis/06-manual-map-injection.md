@@ -1,4 +1,4 @@
----
+﻿---
 id: "pe-reverse/04-dynamic-analysis/06-manual-map-injection"
 title: "手动映射 DLL 注入"
 title_en: "Manual Map DLL Injection"

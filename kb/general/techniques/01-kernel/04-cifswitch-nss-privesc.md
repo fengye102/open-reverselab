@@ -1,4 +1,4 @@
----
+﻿---
 id: "general/01-kernel/04-cifswitch-nss-privesc"
 title: "CIFSwitch：cifs.spnego 身份混淆 → root 权限 NSS 加载"
 title_en: "CIFSwitch: cifs.spnego Identity Confusion to Root NSS Loading"

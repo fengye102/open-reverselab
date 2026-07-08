@@ -1,4 +1,4 @@
----
+﻿---
 id: "general/crypto/03-prng-randomness-cracking"
 title: "伪随机数生成器(PRNG)破解 — 从输出恢复内部状态与种子"
 title_en: "PRNG Cracking: Recovering Internal State and Seed from Output"

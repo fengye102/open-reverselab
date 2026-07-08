@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/22-dos/07-dns-dos"
 title: "DNS 拒绝服务攻击"
 title_en: "DNS Denial of Service Attacks"

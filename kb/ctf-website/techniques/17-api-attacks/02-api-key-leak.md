@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/17-api-attacks/02-api-key-leak"
 title: "API 密钥泄露与利用 — GitHub Dorking、客户端密钥链、云服务滥用"
 title_en: "API Key Leakage and Exploitation — GitHub Dorking, Client-Side Key Chains, Cloud Service Abuse"

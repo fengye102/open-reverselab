@@ -1,4 +1,4 @@
-# Windows AI Usage
+﻿# Windows AI Usage
 
 分析 Windows PE/二进制时的 AI 工作约定。
 

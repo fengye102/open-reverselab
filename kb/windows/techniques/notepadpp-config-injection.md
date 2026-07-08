@@ -1,4 +1,4 @@
----
+﻿---
 id: "windows/notepadpp-config-injection"
 title: "Notepad++ config.xml 命令注入（CVE-2026-48778）"
 title_en: "Notepad++ config.xml Command Injection (CVE-2026-48778)"

@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/15-mass-assignment/01-mass-assignment"
 title: "批量赋值与属性注入深度利用手册"
 title_en: "Mass Assignment & Attribute Injection Deep Exploitation Handbook"

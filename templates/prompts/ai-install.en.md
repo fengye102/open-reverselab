@@ -1,4 +1,4 @@
-# AI Install Prompt
+﻿# AI Install Prompt
 
 Copy the full prompt below into Codex, Claude Code, or another AI Agent to have it perform ReverseLab first-run setup and checks.
 

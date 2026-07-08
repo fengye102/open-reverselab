@@ -1,4 +1,4 @@
-# Note Templates
+﻿# Note Templates
 
 分析笔记模板。
 

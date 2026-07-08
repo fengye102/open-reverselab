@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/11-dos/01-valkey-resp-dos"
 title: "Valkey RESP 协议：预认证断言失败 DoS（CVE-2026-27623）"
 title_en: "Valkey RESP Protocol Pre-Auth Assertion Failure DoS (CVE-2026-27623)"

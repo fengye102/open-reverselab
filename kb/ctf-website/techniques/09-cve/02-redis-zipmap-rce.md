@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/09-cve/02-redis-zipmap-rce"
 title: "Redis/Valkey RESTORE：zipmap 长度前缀步长不一致（CVE-2026-25243）"
 title_en: "Redis/Valkey RESTORE: zipmap Length Prefix Step Mismatch (CVE-2026-25243)"

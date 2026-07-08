@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/13-signature/03-key-attacks"
 title: "Key Attacks — 签名密钥攻击深度技术手册"
 title_en: "Key Attacks — Signature Key Attack Deep Technical Manual"

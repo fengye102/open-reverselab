@@ -1,4 +1,4 @@
----
+﻿---
 id: "apk-reverse/02-native/05-virt-phys-memory"
 title: "虚拟地址 → 物理地址转换"
 title_en: "Virtual-to-Physical Address Translation"

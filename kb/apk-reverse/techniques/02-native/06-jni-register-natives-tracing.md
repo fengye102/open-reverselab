@@ -1,4 +1,4 @@
----
+﻿---
 id: "apk-reverse/02-native/06-jni-register-natives-tracing"
 title: "JNI RegisterNatives 追踪与 Native 入口还原"
 title_en: "JNI RegisterNatives Tracing and Native Entry Recovery"

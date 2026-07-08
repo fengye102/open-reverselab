@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/06-file-attacks/file-upload-xxe-lfi"
 title: "File Upload / XXE / LFI / Path Traversal"
 title_en: "File Upload / XXE / LFI / Path Traversal"

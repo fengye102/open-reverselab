@@ -1,4 +1,4 @@
-# Shared Scripts
+﻿# Shared Scripts
 
 跨领域/跨板块共用的脚本。
 

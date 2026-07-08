@@ -1,4 +1,4 @@
----
+﻿---
 id: "apk-reverse/07-packer/02-self-extracting-payload"
 title: "自解压 Payload 与脚本嵌入"
 title_en: "Self-Extracting Payload and Script Embedding"

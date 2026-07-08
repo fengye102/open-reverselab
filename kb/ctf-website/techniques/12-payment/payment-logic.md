@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/12-payment/payment-logic"
 title: "Payment Logic Attacks — 支付类 Web CTF 技术手册"
 title_en: "Payment Logic Attacks — Web CTF Payment Technique Handbook"

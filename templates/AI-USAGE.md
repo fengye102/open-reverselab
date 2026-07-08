@@ -1,4 +1,4 @@
-# Templates AI Usage
+﻿# Templates AI Usage
 
 AI 创建新 case/notes/reports 时应使用对应模板。
 

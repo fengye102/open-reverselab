@@ -1,4 +1,4 @@
----
+﻿---
 id: "pe-reverse/01-triage/01-aob-signature-scan"
 title: "AOB 特征码扫描"
 title_en: "AOB Signature Scanning"

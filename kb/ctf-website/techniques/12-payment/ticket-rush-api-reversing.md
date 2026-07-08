@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/12-payment/ticket-rush-api-reversing"
 title: "Ticket Rush API Reversing — 票务抢购状态机、Token 与风控参数"
 title_en: "Ticket Rush API Reversing — State Machine, Token & Risk Control Parameters"

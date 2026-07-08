@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/09-cve/05-litellm-privesc"
 title: "LiteLLM：API Key 生成绕过角色限制 + 自提权（CVE-2026-47101）"
 title_en: "LiteLLM: API Key Generation Bypass Role Restrictions + Self-Privilege Escalation (CVE-2026-47101)"

@@ -1,4 +1,4 @@
-# Analysis Report: <target>
+﻿# Analysis Report: <target>
 
 ## Executive Summary
 

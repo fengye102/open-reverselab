@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/22-dos/13-database-dos"
 title: "数据库层拒绝服务"
 title_en: "Database Layer Denial of Service"

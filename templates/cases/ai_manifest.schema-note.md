@@ -1,4 +1,4 @@
-# AI Manifest Schema
+﻿# AI Manifest Schema
 
 Case 目录的 AI 可读索引文件结构说明。Web CTF 当前使用
 `reverselab.ctf_website.ai_manifest.v1`，文件名固定为

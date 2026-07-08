@@ -1,4 +1,4 @@
-# Android AI Usage
+﻿# Android AI Usage
 
 分析 Android 应用时的 AI 工作约定。
 

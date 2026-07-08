@@ -1,4 +1,4 @@
----
+﻿---
 id: "pe-reverse/04-dynamic-analysis/05-anti-debug-bypass"
 title: "反调试检测与绕过"
 title_en: "Anti-Debug Detection and Bypass"

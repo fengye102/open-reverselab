@@ -1,4 +1,4 @@
-# General Board
+﻿# General Board
 
 通用安全/逆向技术和跨板块知识板块。
 

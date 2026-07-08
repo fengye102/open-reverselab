@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/01-recon/version-fingerprinting"
 title: "版本指纹识别"
 title_en: "Version Fingerprinting"

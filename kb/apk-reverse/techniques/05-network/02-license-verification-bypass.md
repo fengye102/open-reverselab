@@ -1,4 +1,4 @@
----
+﻿---
 id: "apk-reverse/05-network/02-license-verification-bypass"
 title: "在线验证系统分析与绕过"
 title_en: "Online License Verification Analysis and Bypass"

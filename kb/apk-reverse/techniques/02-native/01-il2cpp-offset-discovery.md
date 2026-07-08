@@ -1,4 +1,4 @@
----
+﻿---
 id: "apk-reverse/02-native/01-il2cpp-offset-discovery"
 title: "Unity IL2CPP 静态逆向与偏移发现"
 title_en: "Unity IL2CPP Static Reverse Engineering and Offset Discovery"

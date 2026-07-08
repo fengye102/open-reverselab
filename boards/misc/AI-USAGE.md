@@ -1,4 +1,4 @@
-# Misc AI Usage
+﻿# Misc AI Usage
 
 环境和工具链维护的 AI 工作约定。
 

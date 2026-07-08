@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/19-dns-email/02-email-spoofing"
 title: "邮件伪造与 SPF / DKIM / DMARC"
 title_en: "Email Spoofing and SPF / DKIM / DMARC"

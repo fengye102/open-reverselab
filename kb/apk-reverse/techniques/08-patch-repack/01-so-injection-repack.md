@@ -1,4 +1,4 @@
----
+﻿---
 id: "apk-reverse/08-patch-repack/01-so-injection-repack"
 title: "Native SO 注入与 APK 重打包"
 title_en: "Native SO Injection and APK Repacking"

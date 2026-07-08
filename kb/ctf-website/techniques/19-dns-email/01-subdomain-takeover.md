@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/19-dns-email/01-subdomain-takeover"
 title: "子域名接管深度"
 title_en: "Subdomain Takeover Deep Dive"

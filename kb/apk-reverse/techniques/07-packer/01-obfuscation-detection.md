@@ -1,4 +1,4 @@
----
+﻿---
 id: "apk-reverse/07-packer/01-obfuscation-detection"
 title: "编译期混淆检测与识别"
 title_en: "Compile-Time Obfuscation Detection and Identification"

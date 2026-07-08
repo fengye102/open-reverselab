@@ -1,4 +1,4 @@
-# Web CTF First 30 Minutes
+﻿# Web CTF First 30 Minutes
 
 ## 0-5 min: Baseline
 

@@ -1,4 +1,4 @@
----
+﻿---
 id: "apk-reverse/06-dynamic/03-touch-input-hook"
 title: "触摸输入 Hook 与注入分析"
 title_en: "Touch Input Hooking and Injection Analysis"

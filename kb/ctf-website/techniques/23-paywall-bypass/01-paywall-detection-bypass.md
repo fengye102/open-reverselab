@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/23-paywall-bypass/01-paywall-detection-bypass"
 title: "Paywall 检测与绕过总览"
 title_en: "Paywall Detection & Bypass Overview"

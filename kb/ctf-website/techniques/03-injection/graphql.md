@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/03-injection/graphql"
 title: "GraphQL 攻击实战"
 title_en: "GraphQL Attack Techniques"

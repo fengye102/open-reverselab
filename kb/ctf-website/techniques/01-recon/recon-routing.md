@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/01-recon/recon-routing"
 title: "Recon & 路由绕过"
 title_en: "Recon and Routing Bypass"

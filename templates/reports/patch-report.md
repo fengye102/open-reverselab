@@ -1,4 +1,4 @@
-# Patch Report: <target>
+﻿# Patch Report: <target>
 
 ## Original File
 

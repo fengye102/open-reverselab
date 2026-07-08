@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/24-database/01-sqli-fundamentals"
 title: "SQL Injection Core — SQL 注入基础与全类型覆盖"
 title_en: "SQL Injection Core — Fundamentals & Full Type Coverage"

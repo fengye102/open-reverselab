@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/12-payment/payment-bypass"
 title: "Payment Bypass — 支付绕过深度技术手册"
 title_en: "Payment Bypass — Advanced Payment Evasion Techniques"

@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/10-cloud/k8s-rbac-attack-paths"
 title: "Kubernetes RBAC 攻击路径"
 title_en: "Kubernetes RBAC Attack Paths"

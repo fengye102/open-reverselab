@@ -1,4 +1,4 @@
----
+﻿---
 id: "apk-reverse/01-dex-java/01-smali-injection"
 title: "Smali 代码注入与 DEX 修改"
 title_en: "Smali Code Injection and DEX Modification"

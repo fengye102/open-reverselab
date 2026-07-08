@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/13-signature/04-canonicalization"
 title: "Canonicalization Attacks — 签名规范化绕过"
 title_en: "Canonicalization Attacks — Signature Canonicalization Bypass"

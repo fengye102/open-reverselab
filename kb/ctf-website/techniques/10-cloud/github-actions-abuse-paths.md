@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/10-cloud/github-actions-abuse-paths"
 title: "GitHub Actions 滥用路径"
 title_en: "GitHub Actions Abuse Paths"

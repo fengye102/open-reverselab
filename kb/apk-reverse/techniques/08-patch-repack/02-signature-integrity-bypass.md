@@ -1,4 +1,4 @@
----
+﻿---
 id: "apk-reverse/08-patch-repack/02-signature-integrity-bypass"
 title: "签名与完整性检查绕过"
 title_en: "Signature and Integrity Check Bypass"

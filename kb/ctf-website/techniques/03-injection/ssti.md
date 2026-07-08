@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/03-injection/ssti"
 title: "SSTI (Server-Side Template Injection)"
 title_en: "Server-Side Template Injection (SSTI)"

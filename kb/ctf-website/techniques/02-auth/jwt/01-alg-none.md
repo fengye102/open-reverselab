@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/02-auth/jwt/01-alg-none"
 title: "JWT `alg: none` 无签名绕过"
 title_en: "JWT alg:none Signature Bypass"

@@ -1,4 +1,4 @@
-# Web Payload Seeds
+﻿# Web Payload Seeds
 
 These are starting points, not final exploits. Always confirm context first.
 

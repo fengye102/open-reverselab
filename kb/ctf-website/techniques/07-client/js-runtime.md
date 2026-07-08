@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/07-client/js-runtime"
 title: "JS Runtime / Browser Reversing"
 title_en: "JS Runtime / Browser Reversing"

@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/04-ssrf/open-redirect"
 title: "Open Redirect & Redirect Chain Attacks"
 title_en: "Open Redirect & Redirect Chain Attacks"

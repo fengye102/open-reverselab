@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/22-dos/09-cache-cdn-dos"
 title: "缓存 / CDN 拒绝服务"
 title_en: "Cache / CDN Denial of Service"

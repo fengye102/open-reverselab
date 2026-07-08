@@ -1,4 +1,4 @@
----
+﻿---
 id: "general/crypto/01-algorithm-identification"
 title: "算法盲识别：从字节特征反推加密/哈希/压缩算法"
 title_en: "Blind Algorithm Identification: Inferring Encryption/Hash/Compression from Byte Features"

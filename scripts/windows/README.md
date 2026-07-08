@@ -1,4 +1,4 @@
-# Windows Scripts
+﻿# Windows Scripts
 
 Windows PE/二进制分析脚本。
 

@@ -1,4 +1,4 @@
----
+﻿---
 id: "general/methodology/01-reverse-checklist-first-30-min"
 title: "拿到样本的前30分钟清单"
 title_en: "First 30 Minutes Sample Triage Checklist"

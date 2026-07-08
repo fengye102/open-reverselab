@@ -1,4 +1,4 @@
----
+﻿---
 id: "general/01-kernel/03-mm-null-ptrace-bypass"
 title: "内核 FD Theft：mm-NULL ptrace check bypass"
 title_en: "Kernel FD Theft: mm-NULL ptrace Check Bypass"

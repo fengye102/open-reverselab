@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/14-idor/01-idor-enumeration"
 title: "IDOR 深度枚举与利用 — 水平/垂直越权实战方法论"
 title_en: "IDOR Deep Enumeration & Exploitation — Horizontal/Vertical Privilege Escalation Methodology"

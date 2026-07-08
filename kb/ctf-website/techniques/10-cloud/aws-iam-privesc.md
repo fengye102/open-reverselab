@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/10-cloud/aws-iam-privesc"
 title: "AWS IAM 权限枚举与提权路径"
 title_en: "AWS IAM Enumeration and Privilege Escalation Paths"

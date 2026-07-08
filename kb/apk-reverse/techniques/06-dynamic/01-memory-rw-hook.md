@@ -1,4 +1,4 @@
----
+﻿---
 id: "apk-reverse/06-dynamic/01-memory-rw-hook"
 title: "进程内存读写检测与 Hook"
 title_en: "Process Memory Read/Write Detection and Hook"

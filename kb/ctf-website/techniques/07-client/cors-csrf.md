@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/07-client/cors-csrf"
 title: "CORS / CSRF 高级攻击"
 title_en: "Advanced CORS / CSRF Attacks"

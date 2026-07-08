@@ -1,4 +1,4 @@
-# Sample Analysis: <name>
+﻿# Sample Analysis: <name>
 
 ## 1. Basic Info
 

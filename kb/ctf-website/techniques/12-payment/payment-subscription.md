@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/12-payment/payment-subscription"
 title: "Payment Subscription — 订阅/定期付款攻击深度手册"
 title_en: "Payment Subscription — Subscription & Recurring Payment Attack Handbook"

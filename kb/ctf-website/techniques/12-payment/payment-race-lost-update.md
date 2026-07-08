@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/12-payment/payment-race-lost-update"
 title: "Payment Race / Lost Update — 余额扣减丢失更新"
 title_en: "Payment Race / Lost Update — Balance Deduction Loss via Race Conditions"

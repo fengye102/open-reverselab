@@ -1,4 +1,4 @@
----
+﻿---
 id: "general/crypto/02-custom-obfuscation-reverse"
 title: "自定义混淆/加密还原方法论"
 title_en: "Custom Obfuscation and Encryption Reverse Engineering Methodology"

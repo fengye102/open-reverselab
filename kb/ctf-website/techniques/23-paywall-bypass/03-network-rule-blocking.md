@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/23-paywall-bypass/03-network-rule-blocking"
 title: "Network 规则拦截 — 阻止 Paywall 脚本加载"
 title_en: "Network Rule Blocking — Preventing Paywall Script Loading"

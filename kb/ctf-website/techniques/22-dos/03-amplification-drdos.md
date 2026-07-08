@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/22-dos/03-amplification-drdos"
 title: "Amplification / DRDoS Attacks"
 title_en: "Amplification / DRDoS Attacks"

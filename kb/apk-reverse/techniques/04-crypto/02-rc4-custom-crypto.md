@@ -1,4 +1,4 @@
----
+﻿---
 id: "apk-reverse/04-crypto/02-rc4-custom-crypto"
 title: "自定义对称加密：RC4 与组合模式"
 title_en: "Custom Symmetric Encryption: RC4 and Combination Patterns"

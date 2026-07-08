@@ -1,4 +1,4 @@
----
+﻿---
 id: "general/cheating/01-memory-hacking"
 title: "内存搜索与修改"
 title_en: "Memory Searching and Modification"

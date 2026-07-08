@@ -1,4 +1,4 @@
-# CTF Website Scripts
+﻿# CTF Website Scripts
 
 Web CTF 分析脚本。
 

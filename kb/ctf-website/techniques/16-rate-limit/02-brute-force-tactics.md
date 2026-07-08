@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/16-rate-limit/02-brute-force-tactics"
 title: "高级暴力破解 — 凭证喷洒、MFA 疲劳、Hash 策略"
 title_en: "Advanced Brute Force — Credential Spraying, MFA Fatigue & Hash Strategies"

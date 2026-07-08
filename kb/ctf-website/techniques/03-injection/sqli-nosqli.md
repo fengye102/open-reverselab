@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/03-injection/sqli-nosqli"
 title: "SQLi & NoSQLi (数据库注入高阶实战)"
 title_en: "Advanced SQLi and NoSQLi Injection"

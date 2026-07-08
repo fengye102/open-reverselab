@@ -1,4 +1,4 @@
----
+﻿---
 id: "ctf-website/08-infra/race-cache-smuggling"
 title: "Race Condition / Cache Poisoning / Request Smuggling"
 title_en: "Race Condition / Cache Poisoning / Request Smuggling"

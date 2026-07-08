@@ -1,4 +1,4 @@
----
+﻿---
 id: "pe-reverse/06-ioc-extraction/01-ioc-extraction"
 title: "IOC 提取技巧"
 title_en: "IOC Extraction Techniques"

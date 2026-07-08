@@ -1,4 +1,4 @@
----
+﻿---
 id: "pe-reverse/06-ioc-extraction/02-persistence-startup-chain"
 title: "持久化与启动链 IOC 提取"
 title_en: "Persistence and Startup Chain IOC Extraction"

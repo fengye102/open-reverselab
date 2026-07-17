@@ -1,2 +1,2 @@
 @echo off
-"D:\code\open-reverselab\tools\windows\die\die.exe" %*
+"D:\code\open-reverselab\tools\windows\die\diec.exe" %*

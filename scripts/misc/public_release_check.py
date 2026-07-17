@@ -24,6 +24,14 @@ SECRET_PATTERNS = {
     "escaped Windows user path": re.compile(r"\b[A-Za-z]:\\\\Users\\\\[^\\\s]+", re.I),
     "Unix user path": re.compile(r"/(?:home|Users)/[^/\s]+"),
 }
+# Vendored upstream documentation shipped under tools/ may legitimately cite
+# container paths (e.g. Ghidra docker README) or fuzz-mode placeholders
+# (e.g. gobuster's password keyword with FUZZ). Skip these trees to avoid
+# false positives.
+VENDORED_DOC_PREFIXES = (
+    "tools/common/ghidra_",   # Ghidra upstream docs (container paths, README)
+    "tools/ctf-website/bin/", # gobuster upstream README (FUZZ placeholders)
+)
 CRITICAL_FILES = [
     "scripts/misc/ai_context.py", "scripts/misc/ai_tool.py",
     "scripts/ctf-website/ctf_ai_next.py", "scripts/ctf-website/cve_chain_planner.py",
@@ -88,19 +96,22 @@ def main() -> int:
             continue
         if path.suffix.lower() not in TEXT_EXTS and path.name not in {"LICENSE", ".env.example"}:
             continue
+        rel_posix = rel.as_posix()
+        is_vendored_doc = any(rel_posix.startswith(prefix) for prefix in VENDORED_DOC_PREFIXES)
         text = path.read_text(encoding="utf-8", errors="replace")
-        for label, pattern in SECRET_PATTERNS.items():
-            if pattern.search(text):
-                failures.append(f"{label}: {path.relative_to(ROOT)}")
-        for private_root in private_roots:
-            variants = {private_root, private_root.replace("\\", "\\\\"), private_root.replace("\\", "/")}
-            if any(value and value.lower() in text.lower() for value in variants):
-                failures.append(f"private workspace reference: {path.relative_to(ROOT)}")
+        if not is_vendored_doc:
+            for label, pattern in SECRET_PATTERNS.items():
+                if pattern.search(text):
+                    failures.append(f"{label}: {path.relative_to(ROOT)}")
+            for private_root in private_roots:
+                variants = {private_root, private_root.replace("\\", "\\\\"), private_root.replace("\\", "/")}
+                if any(value and value.lower() in text.lower() for value in variants):
+                    failures.append(f"private workspace reference: {path.relative_to(ROOT)}")
         # KB pages intentionally contain synthetic attack snippets. Keep strong
         # token/key patterns enabled everywhere, but apply assignment heuristics
         # only to executable/config content to avoid treating examples as leaks.
         rel_parts = rel.parts
-        if "kb" not in rel_parts and rel.as_posix() not in KB_DERIVED_FILES and re.search(
+        if "kb" not in rel_parts and rel_posix not in KB_DERIVED_FILES and not is_vendored_doc and re.search(
             r"(?im)^[^#\n]*(?:password|passwd|api[_-]?key|token|secret)[ \t]*=[ \t]*[^\s#]+",
             text,
         ):

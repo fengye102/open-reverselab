@@ -17,7 +17,9 @@ param(
     [switch]$CTF,
     [switch]$Common,
     [switch]$Skills,
-    [switch]$GoTools
+    [switch]$GoTools,
+    [switch]$Extra,
+    [switch]$SkipExploitDB
 )
 
 $ErrorActionPreference = "Stop"
@@ -29,24 +31,27 @@ $downloadsDir = Join-Path $toolsDir "common\downloads"
 New-Item -ItemType Directory -Force -Path $downloadsDir | Out-Null
 
 # If no flag specified, show help
-if (-not ($All -or $Android -or $Windows -or $CTF -or $Common -or $Skills -or $GoTools)) {
+if (-not ($All -or $Android -or $Windows -or $CTF -or $Common -or $Skills -or $GoTools -or $Extra)) {
     Write-Host @"
 ReverseLab 工具安装脚本
 =======================
 用法: .\install_tools.ps1 [选项]
 
 选项:
-  -All        安装全部工具
-  -Android    安装 Android 工具 (apktool, jadx, uber-apk-signer)
-  -Windows    安装 Windows 工具 (Cutter, PE-bear, DiE, HxD, Procmon, ProcDump, Frida; x64dbg/Scylla 需手动下载)
-  -CTF        安装 Web CTF 工具 (sqlmap, dirsearch, nmap, jwt_tool 等)
-  -Common     安装通用工具 (Ghidra, Maven)
-  -GoTools    安装 Go 生态工具 (ffuf, gobuster, httpx, nuclei, katana)
-  -Skills     安装 MCP 技能 (GhidraMCP, JSHookLocal, ReverseLabToolsMCP)
+  -All            安装全部工具
+  -Android        安装 Android 工具 (apktool, jadx, uber-apk-signer)
+  -Windows        安装 Windows 工具 (Cutter, PE-bear, DiE, HxD, Procmon, ProcDump, Frida; x64dbg/Scylla 需手动下载)
+  -CTF            安装 Web CTF 工具 (sqlmap, dirsearch, nmap, jwt_tool 等)
+  -Common         安装通用工具 (Ghidra, Maven)
+  -GoTools        安装 Go 生态工具 (ffuf, gobuster, httpx, nuclei, katana)
+  -Skills         安装 MCP 技能 (GhidraMCP, JSHookLocal, ReverseLabToolsMCP)
+  -Extra          安装扩展工具 (dnSpy, YARA, UPX, hashcat, CAPA, binwalk, pwntools, capstone/unicorn/angr)
+  -SkipExploitDB  跳过 exploitdb 本地 clone(避免杀软误报,改用 online https://www.exploit-db.com/)
 
 示例:
   .\install_tools.ps1 -All
   .\install_tools.ps1 -CTF -GoTools
+  .\install_tools.ps1 -CTF -SkipExploitDB    # 装 CTF 工具但不装 exploitdb 本地仓库
 "@
     exit
 }
@@ -167,8 +172,27 @@ function Install-Jadx {
     Write-Host "  Extracting jadx..." -ForegroundColor Gray
     Expand-Archive -Path $zip -DestinationPath $dir -Force
 
-    New-ToolBat -Name "jadx-gui" -Target (Join-Path $dir "bin\jadx-gui.bat")
-    New-ToolBat -Name "jadx" -Target (Join-Path $dir "bin\jadx.bat")
+    # jadx 1.5+ 改为单 exe launcher(jadx-gui-<ver>.exe),旧版有 bin/jadx-gui.bat
+    $guiBat = Get-ChildItem -Path $dir -Recurse -Filter "jadx-gui.bat" -File -ErrorAction SilentlyContinue | Select-Object -First 1
+    $cliBat = Get-ChildItem -Path $dir -Recurse -Filter "jadx.bat" -File -ErrorAction SilentlyContinue | Select-Object -First 1
+    $guiExe = Get-ChildItem -Path $dir -Recurse -Filter "jadx-gui-*.exe" -File -ErrorAction SilentlyContinue | Select-Object -First 1
+
+    if ($guiBat) {
+        New-ToolBat -Name "jadx-gui" -Target $guiBat.FullName
+    } elseif ($guiExe) {
+        New-ToolBat -Name "jadx-gui" -Target $guiExe.FullName
+    } else {
+        Write-Warning "  jadx-gui launcher not found under $dir"
+    }
+
+    if ($cliBat) {
+        New-ToolBat -Name "jadx" -Target $cliBat.FullName
+    } elseif ($guiExe) {
+        # 新版用同一个 exe 作为 CLI 入口(支持 --help 等参数)
+        New-ToolBat -Name "jadx" -Target $guiExe.FullName
+    } else {
+        Write-Warning "  jadx CLI launcher not found under $dir"
+    }
     Write-Host "  jadx done." -ForegroundColor Green
 }
 
@@ -317,6 +341,205 @@ function Install-FridaDesktop {
 }
 
 # ═══════════════════════════════════════════
+# EXTRA TOOLS (.NET / YARA / UPX / Hashcat / CAPA / binwalk / pwntools / capstone / unicorn / angr)
+# ═══════════════════════════════════════════
+
+function Install-DnSpy {
+    Write-Host "`n[Extra] dnSpy (.NET debugger/decompiler)" -ForegroundColor Cyan
+    $dir = Join-Path $toolsDir "windows\dnSpy"
+    New-Item -ItemType Directory -Force -Path $dir | Out-Null
+    $exe = Join-Path $dir "dnSpy.exe"
+    if (Test-Path $exe) { Write-Host "  dnSpy already installed." -ForegroundColor Yellow; return }
+
+    $url = Get-GitHubLatestAssetUrl -Repo "dnSpy/dnSpy" -Pattern "dnSpy-net.*\.zip"
+    if (-not $url) { Write-Warning "  dnSpy release asset not found"; return }
+    $zip = Join-Path $downloadsDir "dnspy.zip"
+    Invoke-Download -Url $url -Output $zip
+    Expand-Archive -Path $zip -DestinationPath $dir -Force
+    New-ToolBat -Name "dnspy" -Target $exe
+    Write-Host "  dnSpy done." -ForegroundColor Green
+}
+
+function Install-Yara {
+    Write-Host "`n[Extra] YARA" -ForegroundColor Cyan
+    $dir = Join-Path $toolsDir "windows\yara"
+    New-Item -ItemType Directory -Force -Path $dir | Out-Null
+    $exe = Join-Path $dir "yara.exe"
+    if (Test-Path $exe) { Write-Host "  YARA already installed." -ForegroundColor Yellow; return }
+
+    # 优先用预编译二进制(避免 yara-python 在 Windows 上需要 VS 编译)
+    # 尝试多个 release pattern 和 yara-X (Rust 重写版)
+    $urls = @(
+        @{ Repo = "VirusTotal/YARA";     Pattern = "yara-.*-win64.*\.zip" },
+        @{ Repo = "VirusTotal/YARA";     Pattern = "yara-.*-windows.*\.zip" },
+        @{ Repo = "VirusTotal/yara-X";   Pattern = "yara-x-.*-x86_64-pc-windows.*\.zip" },
+        @{ Repo = "VirusTotal/yara-X";   Pattern = ".*windows.*\.zip" }
+    )
+    $url = $null
+    foreach ($entry in $urls) {
+        $url = Get-GitHubLatestAssetUrl -Repo $entry.Repo -Pattern $entry.Pattern
+        if ($url) {
+            Write-Host "  Found asset: $url" -ForegroundColor Gray
+            break
+        }
+    }
+    if ($url) {
+        $zip = Join-Path $downloadsDir "yara.zip"
+        Invoke-Download -Url $url -Output $zip
+        Expand-Archive -Path $zip -DestinationPath $dir -Force
+        $yaraExe = Get-ChildItem $dir -Recurse -Filter "yara*.exe" | Select-Object -First 1
+        if ($yaraExe) { New-ToolBat -Name "yara" -Target $yaraExe.FullName }
+        Write-Host "  YARA done." -ForegroundColor Green
+        return
+    }
+
+    # fallback: yara-python via pip(60秒超时,避免 Windows 上需要 VS 编译卡住)
+    Write-Host "  No prebuilt binary, trying yara-python via pip (60s timeout)..." -ForegroundColor Gray
+    try {
+        $prevPref = $ErrorActionPreference
+        $ErrorActionPreference = "Continue"
+        $job = Start-Job -ScriptBlock { pip install yara-python 2>&1 }
+        if (Wait-Job $job -Timeout 60) {
+            $output = Receive-Job $job
+            if ($LASTEXITCODE -eq 0 -or $output -match "Successfully installed") {
+                Write-Host "  yara-python installed (Python lib only, no yara.exe)." -ForegroundColor Yellow
+            } else {
+                Write-Warning "  yara-python pip install failed. Manual: https://github.com/VirusTotal/YARA/releases"
+                Write-Host "  pip output: $output" -ForegroundColor Gray
+            }
+        } else {
+            Stop-Job $job -Force
+            Write-Warning "  yara-python pip install timed out (60s). Skipped."
+            Write-Warning "  Manual: https://github.com/VirusTotal/YARA/releases"
+        }
+        Remove-Job $job -Force -ErrorAction SilentlyContinue
+    } catch {
+        Write-Warning "  yara-python install error: $_"
+    } finally {
+        $ErrorActionPreference = $prevPref
+    }
+}
+
+function Install-UPX {
+    Write-Host "`n[Extra] UPX (universal packer/unpacker)" -ForegroundColor Cyan
+    $dir = Join-Path $toolsDir "windows\upx"
+    New-Item -ItemType Directory -Force -Path $dir | Out-Null
+    $exe = Join-Path $dir "upx.exe"
+    if (Test-Path $exe) { Write-Host "  UPX already installed." -ForegroundColor Yellow; return }
+
+    $url = Get-GitHubLatestAssetUrl -Repo "upx/upx" -Pattern "upx-.*-win64\.zip"
+    if (-not $url) { Write-Warning "  UPX release asset not found"; return }
+    $zip = Join-Path $downloadsDir "upx.zip"
+    Invoke-Download -Url $url -Output $zip
+    Expand-Archive -Path $zip -DestinationPath $dir -Force
+    $upxExe = Get-ChildItem $dir -Recurse -Filter "upx.exe" | Select-Object -First 1
+    if ($upxExe) { New-ToolBat -Name "upx" -Target $upxExe.FullName }
+    Write-Host "  UPX done." -ForegroundColor Green
+}
+
+function Install-Hashcat {
+    Write-Host "`n[Extra] hashcat" -ForegroundColor Cyan
+    Write-Host "  WARNING: hashcat binaries may trigger AV heuristics." -ForegroundColor Yellow
+    $dir = Join-Path $toolsDir "windows\hashcat"
+    New-Item -ItemType Directory -Force -Path $dir | Out-Null
+    $exe = Join-Path $dir "hashcat.exe"
+    if (Test-Path $exe) { Write-Host "  hashcat already installed." -ForegroundColor Yellow; return }
+
+    $url = Get-GitHubLatestAssetUrl -Repo "hashcat/hashcat" -Pattern "hashcat-.*\.7z"
+    if (-not $url) { Write-Warning "  hashcat release asset not found"; return }
+    $archive = Join-Path $downloadsDir "hashcat.7z"
+    Invoke-Download -Url $url -Output $archive
+    # 需要 7z 解压;如果没有 7z,提示用户
+    $sevenZip = Get-Command 7z -ErrorAction SilentlyContinue
+    if (-not $sevenZip) {
+        Write-Warning "  7z not found. Please extract $archive manually to $dir"
+        return
+    }
+    & 7z x $archive "-o$dir" -y | Out-Null
+    $hashcatExe = Get-ChildItem $dir -Recurse -Filter "hashcat.exe" | Select-Object -First 1
+    if ($hashcatExe) { New-ToolBat -Name "hashcat" -Target $hashcatExe.FullName }
+    Write-Host "  hashcat done." -ForegroundColor Green
+}
+
+function Install-Capa {
+    Write-Host "`n[Extra] CAPA (Mandiant capability detector)" -ForegroundColor Cyan
+    $dir = Join-Path $toolsDir "windows\capa"
+    New-Item -ItemType Directory -Force -Path $dir | Out-Null
+    $exe = Join-Path $dir "capa.exe"
+    if (Test-Path $exe) { Write-Host "  CAPA already installed." -ForegroundColor Yellow; return }
+
+    $url = Get-GitHubLatestAssetUrl -Repo "mandiant/capa" -Pattern "capa-.*-windows.*\.zip"
+    if (-not $url) { Write-Warning "  CAPA release asset not found"; return }
+    $zip = Join-Path $downloadsDir "capa.zip"
+    Invoke-Download -Url $url -Output $zip
+    Expand-Archive -Path $zip -DestinationPath $dir -Force
+    $capaExe = Get-ChildItem $dir -Recurse -Filter "capa*.exe" | Select-Object -First 1
+    if ($capaExe) { New-ToolBat -Name "capa" -Target $capaExe.FullName }
+    Write-Host "  CAPA done." -ForegroundColor Green
+}
+
+function Install-Binwalk {
+    Write-Host "`n[Extra] binwalk (firmware/嵌入式提取)" -ForegroundColor Cyan
+    $binwalkPath = Get-Command binwalk -ErrorAction SilentlyContinue
+    if ($binwalkPath) { Write-Host "  binwalk already installed." -ForegroundColor Yellow; return }
+    try {
+        $prevPref = $ErrorActionPreference
+        $ErrorActionPreference = "Continue"
+        pip install binwalk 2>&1 | Out-Null
+        if ($LASTEXITCODE -eq 0) {
+            Write-Host "  binwalk done (pip)." -ForegroundColor Green
+        } else {
+            Write-Warning "  binwalk pip install failed. Try: pip install binwalk"
+        }
+    } catch {
+        Write-Warning "  binwalk install error: $_"
+    } finally {
+        $ErrorActionPreference = $prevPref
+    }
+}
+
+function Install-Pwntools {
+    Write-Host "`n[Extra] pwntools (CTF pwn)" -ForegroundColor Cyan
+    $pwntoolsPath = Get-Command pwn -ErrorAction SilentlyContinue
+    if ($pwntoolsPath) { Write-Host "  pwntools already installed." -ForegroundColor Yellow; return }
+    try {
+        $prevPref = $ErrorActionPreference
+        $ErrorActionPreference = "Continue"
+        pip install pwntools 2>&1 | Out-Null
+        if ($LASTEXITCODE -eq 0) {
+            Write-Host "  pwntools done (pip)." -ForegroundColor Green
+        } else {
+            Write-Warning "  pwntools pip install failed (Windows support is partial)."
+        }
+    } catch {
+        Write-Warning "  pwntools install error: $_"
+    } finally {
+        $ErrorActionPreference = $prevPref
+    }
+}
+
+function Install-PythonRevLibs {
+    Write-Host "`n[Extra] Python 逆向库 (capstone/unicorn/angr)" -ForegroundColor Cyan
+    try {
+        $prevPref = $ErrorActionPreference
+        $ErrorActionPreference = "Continue"
+        foreach ($pkg in @("capstone","unicorn","angr")) {
+            Write-Host "  installing $pkg..." -ForegroundColor Gray
+            pip install $pkg 2>&1 | Out-Null
+            if ($LASTEXITCODE -eq 0) {
+                Write-Host "    $pkg OK" -ForegroundColor Green
+            } else {
+                Write-Host "    $pkg FAILED" -ForegroundColor Red
+            }
+        }
+    } catch {
+        Write-Warning "  Python rev libs install error: $_"
+    } finally {
+        $ErrorActionPreference = $prevPref
+    }
+}
+
+# ═══════════════════════════════════════════
 # CTF WEBSITE TOOLS
 # ═══════════════════════════════════════════
 
@@ -363,17 +586,38 @@ function Install-Tplmap {
     Write-Host "`n[CTF] tplmap" -ForegroundColor Cyan
     $dir = Join-Path $toolsDir "ctf-website\tplmap"
     Invoke-GitClone -Url "https://github.com/epinna/tplmap.git" -Path $dir
-    pip install -r (Join-Path $dir "requirements.txt") 2>&1 | Out-Null
+    # tplmap 依赖较旧,Python 3.12+ 可能装不上;失败不阻塞 wrapper 生成
+    try {
+        $prevPref = $ErrorActionPreference
+        $ErrorActionPreference = "Continue"
+        pip install -r (Join-Path $dir "requirements.txt") 2>&1 | Out-Null
+    } catch {
+        Write-Host "  WARNING: pip install tplmap deps failed (Python 3.12+ compat issue)." -ForegroundColor Yellow
+        Write-Host "           tplmap.py still works for basic SSTI detection without deps." -ForegroundColor Yellow
+    } finally {
+        $ErrorActionPreference = $prevPref
+    }
     New-ToolBat -Name "tplmap" -Target (Join-Path $dir "tplmap.py")
     Write-Host "  tplmap done." -ForegroundColor Green
 }
 
 function Install-ExploitDB {
     Write-Host "`n[CTF] exploitdb (searchsploit)" -ForegroundColor Cyan
+    Write-Host "  WARNING: exploitdb contains PoC exploit code (webshell samples)." -ForegroundColor Red
+    Write-Host "  WARNING: Antivirus (Huorong/Defender) will flag as Backdoor/PHP.WebShell." -ForegroundColor Red
+    Write-Host "  WARNING: These are official exploit-db PoC samples, NOT real backdoors." -ForegroundColor Red
+    Write-Host "  Action: whitelist the target dir in AV, or use -SkipExploitDB, or use online:" -ForegroundColor Yellow
+    Write-Host "          https://www.exploit-db.com/" -ForegroundColor Yellow
+
+    if ($SkipExploitDB) {
+        Write-Host "  [-SkipExploitDB] Skipping local clone. Use online https://www.exploit-db.com/" -ForegroundColor Yellow
+        return
+    }
+
     $dir = Join-Path $toolsDir "ctf-website\exploitdb"
     Invoke-GitClone -Url "https://gitlab.com/exploit-database/exploitdb.git" -Path $dir -Shallow $false
     New-ToolBat -Name "searchsploit" -Target (Join-Path $dir "searchsploit")
-    Write-Host "  exploitdb done." -ForegroundColor Green
+    Write-Host "  exploitdb done. If AV deletes files, run 'git restore .' in $dir" -ForegroundColor Green
 }
 
 function Install-Nmap {
@@ -422,17 +666,52 @@ function Install-GoTool {
     # Fallback: download release binary
     if ($ReleaseRepo) {
         Write-Host "    go not found, downloading pre-built binary..." -ForegroundColor Yellow
-        $url = Get-GitHubLatestAssetUrl -Repo $ReleaseRepo -Pattern "${Name}_.*_windows_amd64\.zip"
-        if (-not $url) {
-            $url = Get-GitHubLatestAssetUrl -Repo $ReleaseRepo -Pattern "${Name}_.*_windows_amd64\.exe"
+        # 尝试多种命名 pattern (不同项目命名格式不同)
+        $patterns = @(
+            "${Name}_.*_windows_amd64\.zip",
+            "${Name}_.*_windows_386\.zip",
+            "${Name}_.*_Windows_amd64\.zip",
+            "${Name}_.*_Windows_x86_64\.zip",
+            "${Name}_.*_Windows_i386\.zip",
+            "${Name}-.*-windows-amd64\.zip",
+            "${Name}-.*-windows\.zip",
+            "${Name}_.*_windows_amd64\.exe",
+            "${Name}-.*-windows-amd64\.exe"
+        )
+        $url = $null
+        foreach ($p in $patterns) {
+            $url = Get-GitHubLatestAssetUrl -Repo $ReleaseRepo -Pattern $p
+            if ($url) { break }
         }
         if ($url) {
-            $tmp = Join-Path $downloadsDir "$Name-latest"
+            # BUG 修复: 根据 URL 扩展名决定临时文件名, 否则 $tmp 无扩展名导致 ZIP 检测失败
+            $ext = if ($url -match '\.zip$') { '.zip' }
+                   elseif ($url -match '\.exe$') { '.exe' }
+                   else { '' }
+            $tmp = Join-Path $downloadsDir "$Name-latest$ext"
             Invoke-Download -Url $url -Output $tmp
             if ($tmp -match '\.zip$') {
+                # ZIP: 解压到 bin 目录
                 Expand-Archive -Path $tmp -DestinationPath $binDir -Force
+                # 解压后 exe 可能不在 bin 根目录(有些 zip 有子目录), 需要查找
+                $extractedExe = Get-ChildItem $binDir -Recurse -Filter "$Name.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+                if ($extractedExe) {
+                    if ($extractedExe.FullName -ne $exePath) {
+                        Copy-Item $extractedExe.FullName $exePath -Force
+                    }
+                } else {
+                    Write-Warning "    $Name.exe not found after extracting ZIP"
+                }
             } else {
+                # .exe 或其他: 直接复制
                 Copy-Item $tmp $exePath -Force
+            }
+            # 最终验证 exe 是否为有效 PE (防止 ZIP 被误命名为 .exe)
+            if (Test-Path $exePath) {
+                $firstBytes = [System.IO.File]::ReadAllBytes($exePath)[0..1]
+                if ($firstBytes[0] -ne 0x4D -or $firstBytes[1] -ne 0x5A) {
+                    Write-Warning "    $Name.exe is not a valid PE (M.Z magic). Got: $(($firstBytes | ForEach-Object { '{0:X2}' -f $_ }) -join ' ')"
+                }
             }
             New-ToolBat -Name $Name -Target $exePath
             Write-Host "    $Name done." -ForegroundColor Green
@@ -532,6 +811,7 @@ $installCTF = $All -or $CTF
 $installCommon = $All -or $Common
 $installSkills = $All -or $Skills
 $installGoTools = $All -or $GoTools
+$installExtra = $All -or $Extra
 
 if ($installAndroid) {
     Write-Host "`n═══ Android Tools ═══" -ForegroundColor Magenta
@@ -567,6 +847,18 @@ if ($installCTF) {
 if ($installGoTools) {
     Write-Host "`n═══ Go Tools ═══" -ForegroundColor Magenta
     Install-GoTools
+}
+
+if ($installExtra) {
+    Write-Host "`n═══ Extra Tools (.NET / YARA / UPX / Hashcat / CAPA / binwalk / pwntools / capstone / unicorn / angr) ═══" -ForegroundColor Magenta
+    Install-DnSpy
+    Install-Yara
+    Install-UPX
+    Install-Hashcat
+    Install-Capa
+    Install-Binwalk
+    Install-Pwntools
+    Install-PythonRevLibs
 }
 
 if ($installCommon) {

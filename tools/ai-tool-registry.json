@@ -130,6 +130,43 @@
       "ai_callable": true
     },
     {
+      "id": "common.ghidra",
+      "board": "common",
+      "name": "Ghidra (GUI)",
+      "launch_mode": "gui",
+      "command": "tools\\bin\\ghidra.bat",
+      "args": [],
+      "safe_probe": {
+        "type": "file",
+        "path": "tools\\common\\ghidra_12.1.2_PUBLIC_20260605\\ghidra_12.1.2_PUBLIC\\ghidraRun.bat"
+      },
+      "ai_callable": false,
+      "notes": "Ghidra GUI launcher. Use common.ghidra_headless for automation/MCP."
+    },
+    {
+      "id": "common.ghidra_headless",
+      "board": "common",
+      "name": "Ghidra analyzeHeadless",
+      "launch_mode": "cli",
+      "command": "tools\\bin\\ghidra-headless.bat",
+      "args": [
+        "<project_dir>",
+        "<project_name>",
+        "-import",
+        "<sample>",
+        "-postScript",
+        "<script.py>",
+        "-scriptPath",
+        "<script_dir>"
+      ],
+      "safe_probe": {
+        "type": "file",
+        "path": "tools\\common\\ghidra_12.1.2_PUBLIC_20260605\\ghidra_12.1.2_PUBLIC\\support\\analyzeHeadless.bat"
+      },
+      "ai_callable": true,
+      "notes": "Headless analyzer for automation. Used by ghidra_headless_analyze MCP tool. Version 12.1.2."
+    },
+    {
       "id": "misc.ai_context",
       "board": "misc",
       "name": "AI task context generator",
@@ -249,17 +286,18 @@
         "--version"
       ],
       "safe_probe": {
-        "type": "command",
-        "timeout_ms": 20000
+        "type": "file",
+        "path": "tools\\ctf-website\\sqlmap\\sqlmap.py"
       },
-      "ai_callable": true
+      "ai_callable": true,
+      "notes": "CLI. sqlmap --version 卡住(启动时检查更新), 改用 file probe 验证 sqlmap.py 存在."
     },
     {
       "id": "ctf.nmap",
       "board": "ctf-website",
       "name": "nmap",
       "launch_mode": "cli",
-      "command": "tools\\bin\\nmap.bat",
+      "command": "nmap",
       "args": [
         "--version"
       ],
@@ -267,7 +305,8 @@
         "type": "command",
         "timeout_ms": 10000
       },
-      "ai_callable": true
+      "ai_callable": true,
+      "notes": "CLI. nmap 需系统安装(Npcap 驱动), 探测 PATH 中的 nmap 命令. 未装时 MISSING(非 FAIL)."
     },
     {
       "id": "ctf.httpx",
@@ -372,7 +411,7 @@
       ],
       "safe_probe": {
         "type": "file",
-        "path": "tools\\ctf-website\\bin\\searchsploit.bat"
+        "path": "tools\\bin\\searchsploit.bat"
       },
       "ai_callable": true
     },
@@ -423,18 +462,19 @@
     {
       "id": "android.jadx",
       "board": "android",
-      "name": "jadx CLI",
-      "launch_mode": "cli",
-      "command": "tools\\bin\\jadx.bat",
-      "args": [
-        "--version"
+      "name": "jadx-gui",
+      "platforms": [
+        "windows"
       ],
+      "launch_mode": "gui",
+      "command": "tools\\bin\\jadx.bat",
+      "args": [],
       "safe_probe": {
-        "type": "command",
-        "timeout_ms": 20000
+        "type": "file",
+        "path": "tools\\android\\jadx\\jadx-gui-1.5.6.exe"
       },
-      "ai_callable": true,
-      "notes": "CLI wrapper uses absolute classpath and does not launch GUI."
+      "ai_callable": false,
+      "notes": "GUI. jadx 1.5.6 单 exe launcher (无独立 CLI 版本). 用 file probe 验证存在."
     },
     {
       "id": "android.uber_apk_signer",
@@ -478,7 +518,7 @@
       "args": [],
       "safe_probe": {
         "type": "file",
-        "path": "tools\\windows\\PE-bear_0.7.1_qt6.8_x64_win_vs22\\PE-bear.exe"
+        "path": "tools\\windows\\PE-bear\\PE-bear.exe"
       },
       "ai_callable": false,
       "notes": "GUI. Do not launch in automatic checks."
@@ -503,7 +543,7 @@
     {
       "id": "windows.hxd",
       "board": "windows",
-      "name": "HxD installer",
+      "name": "HxD Hex Editor",
       "platforms": [
         "windows"
       ],
@@ -512,7 +552,7 @@
       "args": [],
       "safe_probe": {
         "type": "file",
-        "path": "tools\\windows\\HxDSetup\\HxDSetup.exe"
+        "path": "tools\\windows\\HxD\\HxD64.exe"
       },
       "ai_callable": false,
       "notes": "Installer/GUI; automatic AI checks only verify file exists."
@@ -525,14 +565,150 @@
         "windows"
       ],
       "launch_mode": "gui",
-      "command": "tools\\windows\\Cutter-v2.4.1-Windows-x86_64\\Cutter-v2.4.1-Windows-x86_64\\cutter.exe",
+      "command": "tools\\bin\\cutter.bat",
       "args": [],
       "safe_probe": {
         "type": "file",
-        "path": "tools\\windows\\Cutter-v2.4.1-Windows-x86_64\\Cutter-v2.4.1-Windows-x86_64\\cutter.exe"
+        "path": "tools\\windows\\Cutter\\Cutter-v2.5.0-Windows-x86_64\\cutter.exe"
       },
       "ai_callable": false,
-      "notes": "GUI reverse engineering frontend; automatic AI checks only verify file exists."
+      "notes": "GUI reverse engineering frontend; automatic AI checks only verify file exists. Version v2.5.0."
+    },
+    {
+      "id": "windows.dnspy",
+      "board": "windows",
+      "name": "dnSpy (.NET debugger/decompiler)",
+      "platforms": [
+        "windows"
+      ],
+      "launch_mode": "gui",
+      "command": "tools\\bin\\dnspy.bat",
+      "args": [],
+      "safe_probe": {
+        "type": "file",
+        "path": "tools\\windows\\dnSpy\\dnSpy.exe"
+      },
+      "ai_callable": false,
+      "notes": "GUI. .NET 反编译/调试器. 用于分析 C#/VB/.NET 程序集, 修改 IL, 调试 .NET 进程."
+    },
+    {
+      "id": "windows.yara",
+      "board": "windows",
+      "name": "YARA (pattern matcher for malware researchers)",
+      "platforms": [
+        "windows"
+      ],
+      "launch_mode": "cli",
+      "command": "tools\\bin\\yara.bat",
+      "args": ["<rules.yar>", "<target_file>"],
+      "safe_probe": {
+        "type": "file",
+        "path": "tools\\windows\\yara\\yara64.exe"
+      },
+      "ai_callable": true,
+      "notes": "CLI. YARA 4.5.5. 用于恶意软件分类/识别, 基于规则匹配二进制/内存. yarac64.exe 用于编译规则."
+    },
+    {
+      "id": "windows.upx",
+      "board": "windows",
+      "name": "UPX (universal packer/unpacker)",
+      "platforms": [
+        "windows"
+      ],
+      "launch_mode": "cli",
+      "command": "tools\\bin\\upx.bat",
+      "args": ["-d", "<packed.exe>"],
+      "safe_probe": {
+        "type": "file",
+        "path": "tools\\windows\\upx\\upx-5.2.0-win64\\upx.exe"
+      },
+      "ai_callable": true,
+      "notes": "CLI. UPX 5.2.0. 用于脱壳/加壳 UPX 压缩的 PE/ELF/Mach-O. -d 解压, -l 列出, -t 测试."
+    },
+    {
+      "id": "windows.hashcat",
+      "board": "windows",
+      "name": "hashcat (password recovery)",
+      "platforms": [
+        "windows"
+      ],
+      "launch_mode": "cli",
+      "command": "tools\\bin\\hashcat.bat",
+      "args": ["-m", "<mode>", "-a", "<attack_mode>", "<hash_file>"],
+      "safe_probe": {
+        "type": "file",
+        "path": "tools\\windows\\hashcat\\hashcat-7.1.2\\hashcat.exe"
+      },
+      "ai_callable": true,
+      "notes": "CLI. hashcat 7.1.2. GPU/CPU 密码破解. -m 指定 hash 类型, -a 指定攻击模式. 注意: 杀软可能误报."
+    },
+    {
+      "id": "windows.capa",
+      "board": "windows",
+      "name": "CAPA (Mandiant capability detector)",
+      "platforms": [
+        "windows"
+      ],
+      "launch_mode": "cli",
+      "command": "tools\\bin\\capa.bat",
+      "args": ["<sample.exe>"],
+      "safe_probe": {
+        "type": "file",
+        "path": "tools\\windows\\capa\\capa.exe"
+      },
+      "ai_callable": true,
+      "notes": "CLI. CAPA v9.4.0. Mandiant 开源, 通过规则匹配检测 PE/ELF/Shellcode 的恶意能力 (MITRE ATT&CK/Capabilities)."
+    },
+    {
+      "id": "windows.procdump",
+      "board": "windows",
+      "name": "ProcDump (Sysinternals)",
+      "platforms": [
+        "windows"
+      ],
+      "launch_mode": "cli",
+      "command": "tools\\bin\\procdump.bat",
+      "args": ["-ma", "<pid|name>"],
+      "safe_probe": {
+        "type": "file",
+        "path": "tools\\windows\\procdump\\procdump.exe"
+      },
+      "ai_callable": true,
+      "notes": "CLI. Sysinternals 进程内存 dump 工具. -ma 全内存 dump. 配合 pe-unpack-dump.md 使用."
+    },
+    {
+      "id": "windows.x64dbg",
+      "board": "windows",
+      "name": "x64dbg",
+      "platforms": [
+        "windows"
+      ],
+      "launch_mode": "gui",
+      "command": "tools\\bin\\x64dbg.bat",
+      "args": [],
+      "safe_probe": {
+        "type": "file",
+        "path": "tools\\windows\\x64dbg\\release\\x64\\x64dbg.exe"
+      },
+      "ai_callable": false,
+      "notes": "GUI. Windows 用户态调试器 x64/x86. 配合 ScyllaHide 反反调试, Scylla IAT 修复."
+    },
+    {
+      "id": "windows.die",
+      "board": "windows",
+      "name": "Detect It Easy (DiE)",
+      "platforms": [
+        "windows"
+      ],
+      "launch_mode": "cli",
+      "command": "tools\\bin\\die.bat",
+      "args": ["<sample.exe>"],
+      "safe_probe": {
+        "type": "file",
+        "path": "tools\\windows\\die\\diec.exe"
+      },
+      "ai_callable": true,
+      "notes": "CLI (diec.exe). 文件类型/编译器/加壳识别. 也有 die.exe GUI 版本. AI 用 diec 输出 JSON."
     },
     {
       "id": "misc.proxy_pool",

@@ -84,6 +84,7 @@ def _first_existing(*candidates: Path) -> Path:
 try:
     GHIDRA_ROOT = _find_glob(TOOLS_COMMON_DIR, "ghidra_*/ghidra_*_PUBLIC", "Ghidra")
     GHIDRA_HEADLESS_BAT = _first_existing(
+        TOOLS_DIR / "bin" / "ghidra-headless.bat" if IS_WINDOWS else GHIDRA_ROOT / "support" / "analyzeHeadless",
         GHIDRA_ROOT / "support" / ("analyzeHeadless.bat" if IS_WINDOWS else "analyzeHeadless"),
         GHIDRA_ROOT / "support" / "analyzeHeadless",
         GHIDRA_ROOT / "support" / "analyzeHeadless.bat",
@@ -94,7 +95,7 @@ except FileNotFoundError:
 
 # Cutter / Rizin (version-flexible)
 try:
-    CUTTER_ROOT = _find_glob(TOOLS_WINDOWS_DIR / "Cutter", "Cutter-*/Cutter-*", "Cutter")
+    CUTTER_ROOT = _find_glob(TOOLS_WINDOWS_DIR / "Cutter", "Cutter-*", "Cutter")
 except FileNotFoundError:
     CUTTER_ROOT = TOOLS_WINDOWS_DIR / "Cutter" / "Cutter-placeholder"
 try:
@@ -133,21 +134,25 @@ PROCMON_ROOT = TOOLS_WINDOWS_DIR / "ProcessMonitor"
 
 # x64dbg (version-flexible)
 try:
-    X64DBG_ROOT = _find_glob(TOOLS_WINDOWS_DIR, "snapshot_*/release", "x64dbg")
+    X64DBG_ROOT = _find_glob(TOOLS_WINDOWS_DIR / "x64dbg", "snapshot_*/release", "x64dbg")
 except FileNotFoundError:
     X64DBG_ROOT = TOOLS_WINDOWS_DIR / "x64dbg"
 
 # Android
-ANDROID_SDK_PLATFORM_TOOLS = Path(
-    os.environ.get(
-        "ANDROID_SDK_PLATFORM_TOOLS",
-        os.environ.get(
-            "ANDROID_HOME",
-            r"C:\Program Files (x86)\Android\android-sdk" if IS_WINDOWS else str(Path.home() / "Android" / "Sdk"),
-        )
-        + ("" if os.environ.get("ANDROID_SDK_PLATFORM_TOOLS") else os.sep + "platform-tools"),
-    )
-)
+_android_platform_tools = os.environ.get("ANDROID_SDK_PLATFORM_TOOLS")
+if _android_platform_tools:
+    ANDROID_SDK_PLATFORM_TOOLS = Path(_android_platform_tools)
+else:
+    _android_sdk_root = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT")
+    if not _android_sdk_root:
+        _local_android_sdk = TOOLS_ANDROID_DIR / "sdk"
+        if _local_android_sdk.exists():
+            _android_sdk_root = str(_local_android_sdk)
+        elif IS_WINDOWS and os.environ.get("LOCALAPPDATA"):
+            _android_sdk_root = str(Path(os.environ["LOCALAPPDATA"]) / "Android" / "Sdk")
+        else:
+            _android_sdk_root = str(Path.home() / "Android" / "Sdk")
+    ANDROID_SDK_PLATFORM_TOOLS = Path(_android_sdk_root) / "platform-tools"
 ADB_EXE = Path(shutil.which("adb") or ANDROID_SDK_PLATFORM_TOOLS / ("adb.exe" if IS_WINDOWS else "adb"))
 MUMU_DEFAULT_SERIAL = os.environ.get("MUMU_SERIAL", "127.0.0.1:16384")
 MUMU_CLI_EXE = (
@@ -160,10 +165,18 @@ MUMU_CLI_EXE = (
 _host_python_candidates = []
 if os.environ.get("REVERSELAB_HOST_PYTHON"):
     _host_python_candidates.append(Path(os.environ["REVERSELAB_HOST_PYTHON"]))
+_host_python_candidates.append(
+    TOOLS_COMMON_DIR
+    / "venvs"
+    / "reverse_py312"
+    / ("Scripts/python.exe" if IS_WINDOWS else "bin/python")
+)
 if os.environ.get("LOCALAPPDATA"):
     _host_python_candidates.append(
         Path(os.environ["LOCALAPPDATA"]) / "Programs" / "Python" / "Python313" / "python.exe"
     )
+if shutil.which("python"):
+    _host_python_candidates.append(Path(shutil.which("python") or ""))
 _host_python_candidates.append(Path(sys.executable))
 HOST_PYTHON_EXE = next(
     (c for c in _host_python_candidates if c and c.exists()),

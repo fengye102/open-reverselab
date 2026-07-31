@@ -9,7 +9,33 @@
         "python",
         "tools/skills/mcp/ReverseLabToolsMCP/reverse_lab_tools_mcp.py"
       ],
-      "env": {}
+      "env": {
+        "UV_CACHE_DIR": ".reverselab-local/uv-cache"
+      }
+    },
+    "ghidra": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--project",
+        "tools/skills/mcp/ReverseLabToolsMCP",
+        "python",
+        "tools/skills/mcp/GhidraMCP/upstream/bridge_mcp_ghidra.py",
+        "--ghidra-server",
+        "http://127.0.0.1:8080/"
+      ],
+      "env": {
+        "UV_CACHE_DIR": ".reverselab-local/uv-cache"
+      }
+    },
+    "jshook": {
+      "command": "node",
+      "args": [
+        ".reverselab-local/jshook/node_modules/@jshookmcp/jshook/dist/index.mjs"
+      ],
+      "env": {
+        "JSHOOK_BASE_PROFILE": "search"
+      }
     }
   }
 }

@@ -1064,7 +1064,7 @@ def _android_frida_ensure_server_adb(serial: str, version: str, arch: str, remot
     }
 
 
-def android_frida_ensure_server(serial: str = "", version: str = "17.9.8", arch: str = "android-x86_64") -> dict[str, Any]:
+def android_frida_ensure_server(serial: str = "", version: str = "17.16.4", arch: str = "android-x86_64") -> dict[str, Any]:
     target = _serial(serial)
     remote_path = "/data/local/tmp/frida-server"
     script = (REVERSE_ROOT / "scripts" / "android" / "install_frida_server.ps1").resolve()

@@ -1,3 +1,5 @@
+import json
+
 from conftest import load_script_module
 
 
@@ -11,6 +13,14 @@ def test_first_run_check_finds_reverse_lab_tools():
     failures = [check for check in checks if check.level == "FAIL"]
     assert not failures
     assert any(check.name == "MCP reverse_lab_tools" and check.level == "PASS" for check in checks)
+
+
+def test_mcp_uv_cache_stays_inside_repository():
+    module = load_module()
+    config = json.loads((module.ROOT / ".mcp.json").read_text(encoding="utf-8"))
+
+    env = config["mcpServers"]["reverse_lab_tools"]["env"]
+    assert env["UV_CACHE_DIR"] == ".reverselab-local/uv-cache"
 
 
 def test_first_run_report_payload_has_recommendations_and_next_steps(tmp_path):

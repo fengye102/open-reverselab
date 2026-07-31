@@ -394,7 +394,7 @@ def android_package_info(package_name: str, serial: str = "", output_path: str =
 
 
 @mcp.tool()
-def android_frida_ensure_server(serial: str = "", version: str = "17.9.8", arch: str = "android-x86_64") -> dict[str, Any]:
+def android_frida_ensure_server(serial: str = "", version: str = "17.16.4", arch: str = "android-x86_64") -> dict[str, Any]:
     """在 MuMu/Android root 设备上部署并启动 frida-server。"""
     return _safe_call(android_mumu.android_frida_ensure_server, serial, version, arch)
 
@@ -1155,16 +1155,57 @@ def burp_launch(extra_args: str = "", launch: bool = False) -> dict[str, Any]:
 def project_skills_status() -> dict[str, Any]:
     """查看项目级 skills/MCP 安装状态和推荐安装命令。"""
     skills_dir = REVERSE_ROOT / "tools" / "skills" / "mcp"
+    jshook_runtime = (
+        REVERSE_ROOT
+        / ".reverselab-local"
+        / "jshook"
+        / "node_modules"
+        / "@jshookmcp"
+        / "jshook"
+        / "package.json"
+    )
+    jshook_entry_arg = (
+        ".reverselab-local/jshook/node_modules/"
+        "@jshookmcp/jshook/dist/index.mjs"
+    )
+    jshook_entry = REVERSE_ROOT / jshook_entry_arg
+    jshook_package = "@jshookmcp/jshook@0.3.4"
+    jshook_configured = False
+    jshook_version_ok = False
+    mcp_config_path = REVERSE_ROOT / ".mcp.json"
+    try:
+        mcp_config = json.loads(mcp_config_path.read_text(encoding="utf-8"))
+        jshook_config = (mcp_config.get("mcpServers") or {}).get("jshook") or {}
+        jshook_args = [str(value).replace("\\", "/") for value in jshook_config.get("args") or []]
+        jshook_configured = (
+            jshook_config.get("command") == "node" and jshook_entry_arg in jshook_args
+        )
+    except (OSError, json.JSONDecodeError, TypeError):
+        pass
+    try:
+        jshook_metadata = json.loads(jshook_runtime.read_text(encoding="utf-8"))
+        jshook_version_ok = jshook_metadata.get("version") == "0.3.4"
+    except (OSError, json.JSONDecodeError, TypeError):
+        pass
+
+    jshook_installed = jshook_version_ok and jshook_entry.exists()
+
     status = {
         "ghidra_mcp": {
-            "path": str((skills_dir / "GhidraMCP" / "bridge_mcp_ghidra.py").relative_to(REVERSE_ROOT)),
-            "installed": (skills_dir / "GhidraMCP" / "bridge_mcp_ghidra.py").exists(),
-            "install": "git clone https://github.com/LaurieWired/GhidraMCP.git tools/skills/mcp/GhidraMCP",
+            "path": str((skills_dir / "GhidraMCP" / "upstream" / "bridge_mcp_ghidra.py").relative_to(REVERSE_ROOT)),
+            "installed": (skills_dir / "GhidraMCP" / "upstream" / "bridge_mcp_ghidra.py").exists(),
+            "install": "git clone https://github.com/LaurieWired/GhidraMCP.git tools/skills/mcp/GhidraMCP/upstream",
         },
         "jshook": {
-            "path": str((skills_dir / "JSHookLocal" / "dist" / "index.js").relative_to(REVERSE_ROOT)),
-            "installed": (skills_dir / "JSHookLocal" / "dist" / "index.js").exists(),
-            "install": "git clone https://github.com/wuji1/jshook-reverse-tool.git tools/skills/mcp/JSHookLocal && cd tools/skills/mcp/JSHookLocal && npm install && npm run build",
+            "path": str(jshook_runtime.relative_to(REVERSE_ROOT)),
+            "configured": jshook_configured,
+            "installed": jshook_installed,
+            "ready": jshook_configured and jshook_installed,
+            "package": jshook_package,
+            "install": (
+                "powershell -NoProfile -ExecutionPolicy Bypass -File "
+                "scripts\\misc\\install_optional_re_tools.ps1 -JavaScript"
+            ),
         },
         "reverse_lab_tools": {
             "path": str((skills_dir / "ReverseLabToolsMCP" / "reverse_lab_tools_mcp.py").relative_to(REVERSE_ROOT)),

@@ -44,7 +44,7 @@ ReverseLab 工具安装脚本
   -CTF            安装 Web CTF 工具 (sqlmap, dirsearch, nmap, jwt_tool 等)
   -Common         安装通用工具 (Ghidra, Maven)
   -GoTools        安装 Go 生态工具 (ffuf, gobuster, httpx, nuclei, katana)
-  -Skills         安装 MCP 技能 (GhidraMCP, JSHookLocal, ReverseLabToolsMCP)
+  -Skills         安装 MCP 技能 (GhidraMCP, JSHookMCP, ReverseLabToolsMCP)
   -Extra          安装扩展工具 (dnSpy, YARA, UPX, hashcat, CAPA, binwalk, pwntools, capstone/unicorn/angr)
   -SkipExploitDB  跳过 exploitdb 本地 clone(避免杀软误报,改用 online https://www.exploit-db.com/)
 
@@ -91,15 +91,36 @@ function New-ToolBat {
     New-Item -ItemType Directory -Force -Path $batDir | Out-Null
     $batPath = Join-Path $batDir "$Name.bat"
     $absTarget = (Resolve-Path -Path $Target).Path
-    if ([IO.Path]::GetExtension($absTarget).ToLowerInvariant() -eq ".py") {
+    $toolsPrefix = $toolsDir.TrimEnd('\') + '\'
+    if (-not $absTarget.StartsWith($toolsPrefix, [StringComparison]::OrdinalIgnoreCase)) {
+        throw "Wrapper target must stay under tools/: $absTarget"
+    }
+
+    $baseUri = [Uri]($batDir.TrimEnd('\') + '\')
+    $targetUri = [Uri]$absTarget
+    $relativeTarget = [Uri]::UnescapeDataString($baseUri.MakeRelativeUri($targetUri).ToString()).Replace('/', '\')
+    $portableTarget = "%~dp0$relativeTarget"
+    $extension = [IO.Path]::GetExtension($absTarget).ToLowerInvariant()
+
+    if ($extension -eq ".py") {
         @"
 @echo off
-python "$absTarget" %*
+python "$portableTarget" %*
+"@ | Out-File -FilePath $batPath -Encoding ASCII
+    } elseif ($extension -eq ".jar") {
+        @"
+@echo off
+java -jar "$portableTarget" %*
+"@ | Out-File -FilePath $batPath -Encoding ASCII
+    } elseif ($extension -in @(".bat", ".cmd")) {
+        @"
+@echo off
+call "$portableTarget" %*
 "@ | Out-File -FilePath $batPath -Encoding ASCII
     } else {
         @"
 @echo off
-"$absTarget" %*
+"$portableTarget" %*
 "@ | Out-File -FilePath $batPath -Encoding ASCII
     }
     Write-Host "    Wrapper: $batPath" -ForegroundColor Gray
@@ -257,16 +278,23 @@ function Install-DiE {
     $dir = Join-Path $toolsDir "windows\die"
     New-Item -ItemType Directory -Force -Path $dir | Out-Null
 
-    $url = Get-GitHubLatestAssetUrl -Repo "horsicq/Detect-It-Easy" -Pattern "die_win64_portable_.*\.zip"
-    if (-not $url) { return }
+    $diecExe = Get-ChildItem $dir -Recurse -Filter "diec.exe" -File -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $diecExe) {
+        $url = Get-GitHubLatestAssetUrl -Repo "horsicq/Detect-It-Easy" -Pattern "die_win64_portable_.*\.zip"
+        if (-not $url) { return }
 
-    $zip = Join-Path $downloadsDir "die-latest.zip"
-    Invoke-Download -Url $url -Output $zip
-    Write-Host "  Extracting DiE..." -ForegroundColor Gray
-    Expand-Archive -Path $zip -DestinationPath $dir -Force
+        $zip = Join-Path $downloadsDir "die-latest.zip"
+        Invoke-Download -Url $url -Output $zip
+        Write-Host "  Extracting DiE..." -ForegroundColor Gray
+        Expand-Archive -Path $zip -DestinationPath $dir -Force
+        $diecExe = Get-ChildItem $dir -Recurse -Filter "diec.exe" -File -ErrorAction SilentlyContinue | Select-Object -First 1
+    }
 
-    New-ToolBat -Name "diec" -Target (Join-Path $dir "diec.exe")
-    New-ToolBat -Name "die" -Target (Join-Path $dir "die.exe")
+    if (-not $diecExe) {
+        Write-Warning "  diec.exe not found under $dir"
+        return
+    }
+    New-ToolBat -Name "die" -Target $diecExe.FullName
     Write-Host "  DiE done." -ForegroundColor Green
 }
 
@@ -442,8 +470,12 @@ function Install-Hashcat {
     Write-Host "  WARNING: hashcat binaries may trigger AV heuristics." -ForegroundColor Yellow
     $dir = Join-Path $toolsDir "windows\hashcat"
     New-Item -ItemType Directory -Force -Path $dir | Out-Null
-    $exe = Join-Path $dir "hashcat.exe"
-    if (Test-Path $exe) { Write-Host "  hashcat already installed." -ForegroundColor Yellow; return }
+    $hashcatExe = Get-ChildItem $dir -Recurse -Filter "hashcat.exe" -File -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($hashcatExe) {
+        New-ToolBat -Name "hashcat" -Target $hashcatExe.FullName
+        Write-Host "  hashcat already installed." -ForegroundColor Yellow
+        return
+    }
 
     $url = Get-GitHubLatestAssetUrl -Repo "hashcat/hashcat" -Pattern "hashcat-.*\.7z"
     if (-not $url) { Write-Warning "  hashcat release asset not found"; return }
@@ -456,7 +488,7 @@ function Install-Hashcat {
         return
     }
     & 7z x $archive "-o$dir" -y | Out-Null
-    $hashcatExe = Get-ChildItem $dir -Recurse -Filter "hashcat.exe" | Select-Object -First 1
+    $hashcatExe = Get-ChildItem $dir -Recurse -Filter "hashcat.exe" -File -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($hashcatExe) { New-ToolBat -Name "hashcat" -Target $hashcatExe.FullName }
     Write-Host "  hashcat done." -ForegroundColor Green
 }
@@ -784,7 +816,7 @@ function Install-McpSkills {
     & uv sync --project $coreProject
     if ($LASTEXITCODE -ne 0) { throw "ReverseLabToolsMCP dependency installation failed" }
     Write-Host "  ReverseLabToolsMCP ready." -ForegroundColor Green
-    Write-Host "  Optional GhidraMCP/JSHookLocal are not enabled by default." -ForegroundColor Yellow
+    Write-Host "  Optional GhidraMCP/JSHookMCP are not enabled by default." -ForegroundColor Yellow
     Write-Host "  Follow tools/skills/mcp/<name>/README.md, then merge .mcp.optional.example.json." -ForegroundColor Yellow
 }
 

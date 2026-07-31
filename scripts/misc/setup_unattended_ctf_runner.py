@@ -44,12 +44,37 @@ sandbox_mode = "danger-full-access"
 [mcp_servers.reverse_lab_tools]
 command = "uv"
 args = [
-  "run",
+  "run", "--offline",
   "--project",
   "tools/skills/mcp/ReverseLabToolsMCP",
   "python",
   "tools/skills/mcp/ReverseLabToolsMCP/reverse_lab_tools_mcp.py",
 ]
+
+[mcp_servers.reverse_lab_tools.env]
+UV_CACHE_DIR = ".reverselab-local/uv-cache"
+
+[mcp_servers.ghidra]
+command = "uv"
+args = [
+  "run", "--offline",
+  "--project", "tools/skills/mcp/ReverseLabToolsMCP",
+  "python",
+  "tools/skills/mcp/GhidraMCP/upstream/bridge_mcp_ghidra.py",
+  "--ghidra-server", "http://127.0.0.1:8080/",
+]
+
+[mcp_servers.ghidra.env]
+UV_CACHE_DIR = ".reverselab-local/uv-cache"
+
+[mcp_servers.jshook]
+command = "node"
+args = [
+  ".reverselab-local/jshook/node_modules/@jshookmcp/jshook/dist/index.mjs",
+]
+
+[mcp_servers.jshook.env]
+JSHOOK_BASE_PROFILE = "search"
 """
 
 

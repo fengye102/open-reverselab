@@ -1,2 +1,2 @@
 @echo off
-"D:\code\open-reverselab\tools\windows\procdump\procdump.exe" %*
+"%~dp0..\..\tools\windows\procdump\procdump.exe" %*

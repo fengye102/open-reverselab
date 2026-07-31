@@ -1,2 +1,2 @@
 @echo off
-"D:\code\open-reverselab\tools\windows\upx\upx-5.2.0-win64\upx.exe" %*
+"%~dp0..\..\tools\windows\upx\upx-5.2.0-win64\upx.exe" %*

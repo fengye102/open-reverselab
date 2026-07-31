@@ -172,9 +172,10 @@ def check_file(tool: dict[str, Any], probe: dict[str, Any]) -> dict[str, Any]:
 def check_command(tool: dict[str, Any], probe: dict[str, Any]) -> dict[str, Any]:
     command = str(tool["command"])
     command_path = repo_path(command)
-    args = list(tool.get("args") or [])
+    args = list(probe["args"] if "args" in probe else (tool.get("args") or []))
     timeout = int(probe.get("timeout_ms") or 10000) / 1000.0
     allow_nonzero = bool(probe.get("allow_nonzero"))
+    expected_exit_codes = {int(code) for code in probe.get("expected_exit_codes") or [0]}
     env = os.environ.copy()
     env["PATH"] = str(ROOT / "tools" / "bin") + os.pathsep + str(ROOT / "tools" / "ctf-website" / "bin") + os.pathsep + env.get("PATH", "")
     try:
@@ -195,10 +196,26 @@ def check_command(tool: dict[str, Any], probe: dict[str, Any]) -> dict[str, Any]
         return {"status": "FAIL", "detail": str(exc), "path": str(command_path)}
     except subprocess.TimeoutExpired:
         return {"status": "TIMEOUT", "detail": f"probe timed out after {timeout:.1f}s", "path": str(command_path)}
-    output = one_line((proc.stdout or "") + " " + (proc.stderr or ""))
-    if proc.returncode != 0 and not allow_nonzero:
+    raw_output = (proc.stdout or "") + " " + (proc.stderr or "")
+    normalized_output = " ".join(raw_output.replace("\r", "\n").split())
+    output = one_line(raw_output)
+    required_output = str(probe.get("output_contains") or "")
+    rejected_output = str(probe.get("output_not_contains") or "")
+    if required_output and required_output not in normalized_output:
+        return {
+            "status": "FAIL",
+            "detail": f"expected output missing: {required_output}; exit={proc.returncode} {output}",
+            "path": str(command_path),
+        }
+    if rejected_output and rejected_output in normalized_output:
+        return {
+            "status": "FAIL",
+            "detail": f"rejected output found: {rejected_output}; exit={proc.returncode} {output}",
+            "path": str(command_path),
+        }
+    if proc.returncode not in expected_exit_codes and not allow_nonzero:
         return {"status": "FAIL", "detail": f"exit={proc.returncode} {output}", "path": str(command_path)}
-    if proc.returncode != 0 and allow_nonzero:
+    if proc.returncode not in expected_exit_codes and allow_nonzero:
         return {
             "status": "FOUND_WITH_WARN",
             "detail": f"exit={proc.returncode} (nonzero allowed) {output}",

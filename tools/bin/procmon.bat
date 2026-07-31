@@ -1,2 +1,2 @@
 @echo off
-"D:\code\open-reverselab\tools\windows\ProcessMonitor\Procmon.exe" %*
+"%~dp0..\..\tools\windows\ProcessMonitor\Procmon.exe" %*

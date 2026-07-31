@@ -1,2 +1,2 @@
 @echo off
-python "D:\code\open-reverselab\tools\ctf-website\dirsearch\dirsearch.py" %*
+python "%~dp0..\..\tools\ctf-website\dirsearch\dirsearch.py" %*

@@ -1,2 +1,2 @@
 @echo off
-python "D:\code\open-reverselab\tools\ctf-website\tplmap\tplmap.py" %*
+python "%~dp0..\..\tools\ctf-website\tplmap\tplmap.py" %*

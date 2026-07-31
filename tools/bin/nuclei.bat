@@ -1,2 +1,2 @@
 @echo off
-"D:\code\open-reverselab\tools\ctf-website\bin\nuclei.exe" %*
+"%~dp0..\..\tools\ctf-website\bin\nuclei.exe" %*

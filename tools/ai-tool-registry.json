@@ -104,7 +104,7 @@
       "board": "common",
       "name": "Go",
       "launch_mode": "cli",
-      "command": "go",
+      "command": "tools\\bin\\go.bat",
       "args": [
         "version"
       ],
@@ -160,11 +160,375 @@
         "<script_dir>"
       ],
       "safe_probe": {
-        "type": "file",
-        "path": "tools\\common\\ghidra_12.1.2_PUBLIC_20260605\\ghidra_12.1.2_PUBLIC\\support\\analyzeHeadless.bat"
+        "type": "command",
+        "args": [],
+        "timeout_ms": 30000,
+        "expected_exit_codes": [1],
+        "output_contains": "Headless Analyzer Usage",
+        "output_not_contains": "Module manifest file error"
       },
       "ai_callable": true,
       "notes": "Headless analyzer for automation. Used by ghidra_headless_analyze MCP tool. Version 12.1.2."
+    },
+    {
+      "id": "common.ghidra_mcp_bridge",
+      "board": "common",
+      "name": "GhidraMCP Python bridge",
+      "launch_mode": "file_probe",
+      "command": "tools\\skills\\mcp\\GhidraMCP\\upstream\\bridge_mcp_ghidra.py",
+      "args": [],
+      "safe_probe": {
+        "type": "file",
+        "path": "tools\\skills\\mcp\\GhidraMCP\\upstream\\bridge_mcp_ghidra.py"
+      },
+      "ai_callable": false,
+      "notes": "Audited local bridge pinned to upstream commit 27f316f80139e2d5dec882519a1bdf4aa46ac04c. Requires the Ghidra plugin HTTP server on 127.0.0.1:8080."
+    },
+    {
+      "id": "common.ghidra_mcp_extension",
+      "board": "common",
+      "name": "GhidraMCP extension for Ghidra 12.1.2",
+      "launch_mode": "file_probe",
+      "command": "tools\\common\\ghidra_12.1.2_PUBLIC_20260605\\ghidra_12.1.2_PUBLIC\\Ghidra\\Extensions\\GhidraMCP\\lib\\GhidraMCP.jar",
+      "args": [],
+      "safe_probe": {
+        "type": "file",
+        "path": "tools\\common\\ghidra_12.1.2_PUBLIC_20260605\\ghidra_12.1.2_PUBLIC\\Ghidra\\Extensions\\GhidraMCP\\lib\\GhidraMCP.jar"
+      },
+      "ai_callable": false,
+      "notes": "Installed plugin JAR. The patched server binds InetAddress.getLoopbackAddress() only."
+    },
+    {
+      "id": "common.ghidra_mcp_package",
+      "board": "common",
+      "name": "GhidraMCP extension package",
+      "launch_mode": "file_probe",
+      "command": "tools\\skills\\mcp\\GhidraMCP\\upstream\\target\\GhidraMCP-1.0-SNAPSHOT.zip",
+      "args": [],
+      "safe_probe": {
+        "type": "file",
+        "path": "tools\\skills\\mcp\\GhidraMCP\\upstream\\target\\GhidraMCP-1.0-SNAPSHOT.zip"
+      },
+      "ai_callable": false,
+      "notes": "Locally built extension package for Ghidra 12.1.2."
+    },
+    {
+      "id": "common.radare2",
+      "board": "common",
+      "name": "radare2",
+      "platforms": ["windows"],
+      "launch_mode": "cli",
+      "command": "tools\\bin\\r2.bat",
+      "args": ["-v"],
+      "safe_probe": {
+        "type": "command",
+        "timeout_ms": 10000
+      },
+      "ai_callable": true,
+      "notes": "Portable radare2 CLI exposed through the repository wrapper."
+    },
+    {
+      "id": "common.rabin2",
+      "board": "common",
+      "name": "rabin2",
+      "platforms": ["windows"],
+      "launch_mode": "cli",
+      "command": "tools\\bin\\rabin2.bat",
+      "args": ["-v"],
+      "safe_probe": {
+        "type": "command",
+        "timeout_ms": 10000
+      },
+      "ai_callable": true,
+      "notes": "Portable rabin2 binary inspection CLI exposed through the repository wrapper."
+    },
+    {
+      "id": "common.rasm2",
+      "board": "common",
+      "name": "rasm2",
+      "platforms": ["windows"],
+      "launch_mode": "cli",
+      "command": "tools\\bin\\rasm2.bat",
+      "args": ["-v"],
+      "safe_probe": {
+        "type": "command",
+        "timeout_ms": 10000
+      },
+      "ai_callable": true,
+      "notes": "Portable radare2 companion pinned to the repository toolchain."
+    },
+    {
+      "id": "common.radiff2",
+      "board": "common",
+      "name": "radiff2",
+      "platforms": ["windows"],
+      "launch_mode": "cli",
+      "command": "tools\\bin\\radiff2.bat",
+      "args": ["-v"],
+      "safe_probe": {
+        "type": "command",
+        "timeout_ms": 10000
+      },
+      "ai_callable": true,
+      "notes": "Portable radare2 companion pinned to the repository toolchain."
+    },
+    {
+      "id": "common.rahash2",
+      "board": "common",
+      "name": "rahash2",
+      "platforms": ["windows"],
+      "launch_mode": "cli",
+      "command": "tools\\bin\\rahash2.bat",
+      "args": ["-v"],
+      "safe_probe": {
+        "type": "command",
+        "timeout_ms": 10000
+      },
+      "ai_callable": true,
+      "notes": "Portable radare2 companion pinned to the repository toolchain."
+    },
+    {
+      "id": "common.rax2",
+      "board": "common",
+      "name": "rax2",
+      "platforms": ["windows"],
+      "launch_mode": "cli",
+      "command": "tools\\bin\\rax2.bat",
+      "args": ["-v"],
+      "safe_probe": {
+        "type": "command",
+        "timeout_ms": 10000,
+        "expected_exit_codes": [1]
+      },
+      "ai_callable": true,
+      "notes": "Portable radare2 companion pinned to the repository toolchain."
+    },
+    {
+      "id": "common.r2pm",
+      "board": "common",
+      "name": "r2pm",
+      "platforms": ["windows"],
+      "launch_mode": "cli",
+      "command": "tools\\bin\\r2pm.bat",
+      "args": ["-v"],
+      "safe_probe": {
+        "type": "command",
+        "timeout_ms": 10000
+      },
+      "ai_callable": true,
+      "notes": "Portable radare2 companion pinned to the repository toolchain."
+    },
+    {
+      "id": "common.pwn",
+      "board": "common",
+      "name": "Pwntools CLI",
+      "platforms": ["windows"],
+      "launch_mode": "cli",
+      "command": "tools\\bin\\pwn.bat",
+      "args": ["version"],
+      "safe_probe": {
+        "type": "command",
+        "timeout_ms": 10000
+      },
+      "ai_callable": true
+    },
+    {
+      "id": "common.checksec",
+      "board": "common",
+      "name": "Pwntools checksec",
+      "platforms": ["windows"],
+      "launch_mode": "cli",
+      "command": "tools\\bin\\checksec.bat",
+      "args": ["--help"],
+      "safe_probe": {
+        "type": "command",
+        "timeout_ms": 10000
+      },
+      "ai_callable": true
+    },
+    {
+      "id": "common.strings",
+      "board": "common",
+      "name": "GNU strings",
+      "platforms": ["windows"],
+      "launch_mode": "cli",
+      "command": "tools\\bin\\strings.bat",
+      "args": ["--version"],
+      "safe_probe": {
+        "type": "command",
+        "timeout_ms": 10000
+      },
+      "ai_callable": true
+    },
+    {
+      "id": "common.objdump",
+      "board": "common",
+      "name": "GNU objdump",
+      "platforms": ["windows"],
+      "launch_mode": "cli",
+      "command": "tools\\bin\\objdump.bat",
+      "args": ["--version"],
+      "safe_probe": {
+        "type": "command",
+        "timeout_ms": 10000
+      },
+      "ai_callable": true
+    },
+    {
+      "id": "common.readelf",
+      "board": "common",
+      "name": "GNU readelf",
+      "platforms": ["windows"],
+      "launch_mode": "cli",
+      "command": "tools\\bin\\readelf.bat",
+      "args": ["--version"],
+      "safe_probe": {
+        "type": "command",
+        "timeout_ms": 10000
+      },
+      "ai_callable": true
+    },
+    {
+      "id": "common.nm",
+      "board": "common",
+      "name": "GNU nm",
+      "platforms": ["windows"],
+      "launch_mode": "cli",
+      "command": "tools\\bin\\nm.bat",
+      "args": ["--version"],
+      "safe_probe": {
+        "type": "command",
+        "timeout_ms": 10000
+      },
+      "ai_callable": true
+    },
+    {
+      "id": "common.file",
+      "board": "common",
+      "name": "file type detector",
+      "platforms": ["windows"],
+      "launch_mode": "cli",
+      "command": "tools\\bin\\file.bat",
+      "args": ["--version"],
+      "safe_probe": {
+        "type": "command",
+        "timeout_ms": 10000
+      },
+      "ai_callable": true
+    },
+    {
+      "id": "common.make",
+      "board": "common",
+      "name": "GNU Make",
+      "platforms": ["windows"],
+      "launch_mode": "cli",
+      "command": "tools\\bin\\make.bat",
+      "args": ["--version"],
+      "safe_probe": {
+        "type": "command",
+        "timeout_ms": 10000
+      },
+      "ai_callable": true
+    },
+    {
+      "id": "common.xxd",
+      "board": "common",
+      "name": "xxd hex dumper",
+      "platforms": ["windows"],
+      "launch_mode": "cli",
+      "command": "tools\\bin\\xxd.bat",
+      "args": ["-v"],
+      "safe_probe": {
+        "type": "command",
+        "timeout_ms": 10000
+      },
+      "ai_callable": true
+    },
+    {
+      "id": "common.gdb",
+      "board": "common",
+      "name": "GNU GDB",
+      "platforms": ["windows"],
+      "launch_mode": "cli",
+      "command": "tools\\bin\\gdb.bat",
+      "args": ["--version"],
+      "safe_probe": {
+        "type": "command",
+        "timeout_ms": 10000
+      },
+      "ai_callable": true,
+      "notes": "MSYS2 UCRT64 GDB exposed through a portable wrapper."
+    },
+    {
+      "id": "general.binwalk",
+      "board": "general",
+      "name": "binwalk v3",
+      "platforms": ["windows"],
+      "launch_mode": "cli",
+      "command": "tools\\bin\\binwalk.bat",
+      "args": ["--version"],
+      "safe_probe": {
+        "type": "command",
+        "timeout_ms": 10000
+      },
+      "ai_callable": true,
+      "notes": "Firmware signature scanning and extraction helper installed under tools/common/cargo."
+    },
+    {
+      "id": "general.qemu_x86_64",
+      "board": "general",
+      "name": "QEMU system x86_64",
+      "platforms": ["windows"],
+      "launch_mode": "cli",
+      "command": "tools\\bin\\qemu-system-x86_64.bat",
+      "args": ["--version"],
+      "safe_probe": {
+        "type": "command",
+        "timeout_ms": 10000
+      },
+      "ai_callable": true
+    },
+    {
+      "id": "general.qemu_arm",
+      "board": "general",
+      "name": "QEMU system ARM",
+      "platforms": ["windows"],
+      "launch_mode": "cli",
+      "command": "tools\\bin\\qemu-system-arm.bat",
+      "args": ["--version"],
+      "safe_probe": {
+        "type": "command",
+        "timeout_ms": 10000
+      },
+      "ai_callable": true
+    },
+    {
+      "id": "general.qemu_mips",
+      "board": "general",
+      "name": "QEMU system MIPS",
+      "platforms": ["windows"],
+      "launch_mode": "cli",
+      "command": "tools\\bin\\qemu-system-mips.bat",
+      "args": ["--version"],
+      "safe_probe": {
+        "type": "command",
+        "timeout_ms": 10000
+      },
+      "ai_callable": true
+    },
+    {
+      "id": "general.wasm2wat",
+      "board": "general",
+      "name": "WABT wasm2wat",
+      "platforms": ["windows"],
+      "launch_mode": "cli",
+      "command": "tools\\bin\\wasm2wat.bat",
+      "args": ["--version"],
+      "safe_probe": {
+        "type": "command",
+        "timeout_ms": 10000
+      },
+      "ai_callable": true
     },
     {
       "id": "misc.ai_context",
@@ -460,14 +824,93 @@
       "ai_callable": true
     },
     {
+      "id": "android.adb",
+      "board": "android",
+      "name": "Android Debug Bridge",
+      "platforms": ["windows"],
+      "launch_mode": "cli",
+      "command": "tools\\bin\\adb.bat",
+      "args": ["version"],
+      "safe_probe": {
+        "type": "command",
+        "timeout_ms": 10000
+      },
+      "ai_callable": true
+    },
+    {
+      "id": "android.apksigner",
+      "board": "android",
+      "name": "Android APK signer",
+      "platforms": ["windows"],
+      "launch_mode": "cli",
+      "command": "tools\\bin\\apksigner.bat",
+      "args": ["version"],
+      "safe_probe": {
+        "type": "command",
+        "timeout_ms": 10000
+      },
+      "ai_callable": true
+    },
+    {
+      "id": "android.zipalign",
+      "board": "android",
+      "name": "Android ZIP alignment utility",
+      "platforms": ["windows"],
+      "launch_mode": "cli",
+      "command": "tools\\bin\\zipalign.bat",
+      "args": [],
+      "safe_probe": {
+        "type": "command",
+        "timeout_ms": 10000,
+        "expected_exit_codes": [
+          2
+        ],
+        "output_contains": "Zip alignment utility"
+      },
+      "ai_callable": true,
+      "notes": "A no-argument probe returns usage with a nonzero exit code when the executable is healthy."
+    },
+    {
+      "id": "android.keytool",
+      "board": "android",
+      "name": "Java key and certificate tool",
+      "platforms": ["windows"],
+      "launch_mode": "cli",
+      "command": "tools\\bin\\keytool.bat",
+      "args": ["-version"],
+      "safe_probe": {
+        "type": "command",
+        "timeout_ms": 10000
+      },
+      "ai_callable": true,
+      "notes": "Required by apk-reverse/scripts/rebuild-sign-install.ps1 to create a debug keystore."
+    },
+    {
       "id": "android.jadx",
+      "board": "android",
+      "name": "JADX CLI",
+      "platforms": [
+        "windows"
+      ],
+      "launch_mode": "cli",
+      "command": "tools\\bin\\jadx.bat",
+      "args": ["--version"],
+      "safe_probe": {
+        "type": "command",
+        "timeout_ms": 15000
+      },
+      "ai_callable": true,
+      "notes": "CLI. Uses the bundled JRE and jadx.cli.JadxCLI."
+    },
+    {
+      "id": "android.jadx_gui",
       "board": "android",
       "name": "jadx-gui",
       "platforms": [
         "windows"
       ],
       "launch_mode": "gui",
-      "command": "tools\\bin\\jadx.bat",
+      "command": "tools\\bin\\jadx-gui.bat",
       "args": [],
       "safe_probe": {
         "type": "file",
@@ -493,18 +936,111 @@
       "ai_callable": true
     },
     {
+      "id": "android.objection",
+      "board": "android",
+      "name": "Objection mobile exploration toolkit",
+      "platforms": ["windows"],
+      "launch_mode": "cli",
+      "command": "tools\\bin\\objection.bat",
+      "args": ["version"],
+      "safe_probe": {
+        "type": "file",
+        "path": "tools\\common\\venvs\\reverse_py312\\Scripts\\objection.exe"
+      },
+      "ai_callable": true,
+      "notes": "Installed in the repository-local reverse_py312 environment."
+    },
+    {
+      "id": "android.frida",
+      "board": "android",
+      "name": "Frida CLI",
+      "platforms": ["windows"],
+      "launch_mode": "cli",
+      "command": "tools\\bin\\frida.bat",
+      "args": ["--version"],
+      "safe_probe": {
+        "type": "command",
+        "timeout_ms": 10000
+      },
+      "ai_callable": true,
+      "notes": "Pinned to the repository-local reverse_py312 environment."
+    },
+    {
+      "id": "android.frida_ps",
+      "board": "android",
+      "name": "Frida process enumerator",
+      "platforms": ["windows"],
+      "launch_mode": "cli",
+      "command": "tools\\bin\\frida-ps.bat",
+      "args": ["--version"],
+      "safe_probe": {
+        "type": "command",
+        "timeout_ms": 10000
+      },
+      "ai_callable": true,
+      "notes": "Pinned to the repository-local reverse_py312 environment."
+    },
+    {
+      "id": "android.frida_ls_devices",
+      "board": "android",
+      "name": "Frida device enumerator",
+      "platforms": ["windows"],
+      "launch_mode": "cli",
+      "command": "tools\\bin\\frida-ls-devices.bat",
+      "args": ["--version"],
+      "safe_probe": {
+        "type": "command",
+        "timeout_ms": 10000,
+        "output_contains": "17.16.4"
+      },
+      "ai_callable": true,
+      "notes": "Required by apk-reverse/scripts/frida-run.ps1 and pinned to reverse_py312."
+    },
+    {
+      "id": "android.frida_python",
+      "board": "android",
+      "name": "Frida Python bindings",
+      "platforms": ["windows"],
+      "launch_mode": "cli",
+      "command": "tools\\bin\\reverse-python.bat",
+      "args": ["-c", "import frida; print(frida.__version__)"],
+      "safe_probe": {
+        "type": "command",
+        "timeout_ms": 10000,
+        "output_contains": "17.16.4"
+      },
+      "ai_callable": true,
+      "notes": "Required by apk-reverse/scripts/frida-run.ps1 for device and process enumeration."
+    },
+    {
       "id": "android.frida_server_x86_64",
       "board": "android",
       "name": "frida-server android x86_64",
       "launch_mode": "file_probe",
-      "command": "tools\\android\\mobile\\frida\\frida-server-17.9.8-android-x86_64",
+      "command": "tools\\android\\mobile\\frida\\frida-server-17.16.4-android-x86_64",
       "args": [],
       "safe_probe": {
         "type": "file",
-        "path": "tools\\android\\mobile\\frida\\frida-server-17.9.8-android-x86_64"
+        "path": "tools\\android\\mobile\\frida\\frida-server-17.16.4-android-x86_64",
+        "sha256": "7F7B69D5E33B0A3753BBE152369C7A00173636E92D9E4351E96495C3F885D6F9"
       },
       "ai_callable": false,
       "notes": "Android target binary; push with scripts/android/install_frida_server.ps1."
+    },
+    {
+      "id": "android.frida_server_arm64",
+      "board": "android",
+      "name": "frida-server android arm64",
+      "launch_mode": "file_probe",
+      "command": "tools\\android\\mobile\\frida\\frida-server-17.16.4-android-arm64",
+      "args": [],
+      "safe_probe": {
+        "type": "file",
+        "path": "tools\\android\\mobile\\frida\\frida-server-17.16.4-android-arm64",
+        "sha256": "D3D54681A5F08BA4FDFA340CD120E576F0E504B5E22A079ABC809A9BB4CD0699"
+      },
+      "ai_callable": false,
+      "notes": "Android ARM64 target binary; download or deploy with scripts/android/install_frida_server.ps1 -Arch android-arm64."
     },
     {
       "id": "windows.pe_bear",
@@ -609,6 +1145,50 @@
       "notes": "CLI. YARA 4.5.5. 用于恶意软件分类/识别, 基于规则匹配二进制/内存. yarac64.exe 用于编译规则."
     },
     {
+      "id": "windows.ilspycmd",
+      "board": "windows",
+      "name": "ILSpy command-line decompiler",
+      "platforms": [
+        "windows"
+      ],
+      "launch_mode": "cli",
+      "command": "tools\\bin\\ilspycmd.bat",
+      "args": [
+        "--version"
+      ],
+      "safe_probe": {
+        "type": "command",
+        "timeout_ms": 15000
+      },
+      "ai_callable": true,
+      "notes": "Pinned ilspycmd 9.1.0.7988 for headless .NET decompilation."
+    },
+    {
+      "id": "windows.goresym",
+      "board": "windows",
+      "name": "Mandiant GoReSym",
+      "platforms": [
+        "windows"
+      ],
+      "launch_mode": "cli",
+      "command": "tools\\bin\\goresym.bat",
+      "args": [
+        "-h"
+      ],
+      "safe_probe": {
+        "type": "command",
+        "timeout_ms": 15000,
+        "expected_exit_codes": [
+          0,
+          1,
+          2
+        ],
+        "output_contains": "Usage"
+      },
+      "ai_callable": true,
+      "notes": "Go metadata and symbol recovery for stripped Go binaries."
+    },
+    {
       "id": "windows.upx",
       "board": "windows",
       "name": "UPX (universal packer/unpacker)",
@@ -688,7 +1268,7 @@
       "args": [],
       "safe_probe": {
         "type": "file",
-        "path": "tools\\windows\\x64dbg\\release\\x64\\x64dbg.exe"
+        "path": "tools\\windows\\x64dbg\\snapshot_2026-05-27_12-11\\release\\x64\\x64dbg.exe"
       },
       "ai_callable": false,
       "notes": "GUI. Windows 用户态调试器 x64/x86. 配合 ScyllaHide 反反调试, Scylla IAT 修复."
@@ -705,7 +1285,7 @@
       "args": ["<sample.exe>"],
       "safe_probe": {
         "type": "file",
-        "path": "tools\\windows\\die\\diec.exe"
+        "path": "tools\\windows\\die\\die\\diec.exe"
       },
       "ai_callable": true,
       "notes": "CLI (diec.exe). 文件类型/编译器/加壳识别. 也有 die.exe GUI 版本. AI 用 diec 输出 JSON."
@@ -742,7 +1322,8 @@
       ],
       "safe_probe": {
         "type": "command",
-        "timeout_ms": 15000
+        "timeout_ms": 15000,
+        "allow_nonzero": true
       },
       "ai_callable": true,
       "notes": "代理管道: forward/chain/route/test. 串联多级代理或路由流量到代理池."
@@ -773,7 +1354,7 @@
       "board": "misc",
       "name": "MITM Proxy Capture",
       "launch_mode": "cli",
-      "command": "python",
+      "command": "tools\\bin\\reverse-python.bat",
       "args": [
         "tools/mitmproxy_capture/mitmproxy_capture.py",
         "status"

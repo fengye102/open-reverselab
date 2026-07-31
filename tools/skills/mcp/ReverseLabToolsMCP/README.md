@@ -21,8 +21,12 @@ uv sync
 ```
 
 仓库默认 `.mcp.json` 只启用随仓库发布、能够直接安装的
-`reverse_lab_tools`。GhidraMCP 和 JSHookLocal 属于可选第三方组件，安装后可从
-`.mcp.optional.example.json` 复制相应配置；默认配置不会引用尚不存在的文件。
+`reverse_lab_tools`。GhidraMCP 和 JSHookMCP 属于可选第三方组件。JSHookMCP
+使用审计 manifest 固定的 `@jshookmcp/jshook@0.3.4`；项目 `.mcp.json`
+可以完成注册；批量安装器安装到仓库本地目录，MCP 启动时由 `node` 直接运行
+已校验的 `dist/index.mjs`，不使用 `npx` 临时安装。
+`project_skills_status` 分别报告
+`configured`、`installed` 和 `ready`，不把只有配置的状态当成已经安装。
 
 ## 工具列表
 

@@ -22,6 +22,26 @@ CORE_FILES = [
     "scripts/misc/ai_context.py", "scripts/misc/ai_tool.py",
     "tools/skills/mcp/ReverseLabToolsMCP/pyproject.toml",
 ]
+PYTHON_SOURCE_DIRS = [
+    "scripts",
+    "tests",
+    "tools/mitmproxy_capture",
+    "tools/proxy-pipeline",
+    "tools/proxy_pool",
+    "tools/skills/mcp",
+]
+PYTHON_SKIP_DIRS = {".git", ".venv", "venv", "node_modules", "__pycache__"}
+
+
+def iter_python_sources(root: Path = ROOT):
+    """Yield first-party Python sources without entering installed tool trees."""
+    for rel in PYTHON_SOURCE_DIRS:
+        source_root = root / rel
+        if not source_root.is_dir():
+            continue
+        for path in source_root.rglob("*.py"):
+            if not any(part in PYTHON_SKIP_DIRS for part in path.relative_to(source_root).parts):
+                yield path
 
 
 def main() -> int:
@@ -37,9 +57,7 @@ def main() -> int:
         if not (ROOT / rel).is_file():
             failures.append(f"missing core file: {rel}")
 
-    for path in ROOT.rglob("*.py"):
-        if any(part in {".git", ".venv", "venv", "node_modules"} for part in path.parts):
-            continue
+    for path in iter_python_sources():
         try:
             py_compile.compile(str(path), doraise=True)
         except Exception as exc:

@@ -1,2 +1,2 @@
 @echo off
-"D:\code\open-reverselab\tools\windows\dnSpy\dnSpy.exe" %*
+"%~dp0..\..\tools\windows\dnSpy\dnSpy.exe" %*

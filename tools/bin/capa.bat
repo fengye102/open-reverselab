@@ -1,2 +1,2 @@
 @echo off
-"D:\code\open-reverselab\tools\windows\capa\capa.exe" %*
+"%~dp0..\..\tools\windows\capa\capa.exe" %*

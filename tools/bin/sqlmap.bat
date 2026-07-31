@@ -1,2 +1,2 @@
 @echo off
-python "D:\code\open-reverselab\tools\ctf-website\sqlmap\sqlmap.py" %*
+python "%~dp0..\..\tools\ctf-website\sqlmap\sqlmap.py" %*

@@ -112,7 +112,7 @@ def main() -> int:
         # token/key patterns enabled everywhere, but apply assignment heuristics
         # only to executable/config content to avoid treating examples as leaks.
         rel_parts = rel.parts
-        if path.suffix.lower() in TEXT_EXTS and "kb" not in rel_parts and rel_posix not in KB_DERIVED_FILES and re.search(
+        if path.suffix.lower() in TEXT_EXTS and "kb" not in rel_parts and rel_posix not in KB_DERIVED_FILES and not is_vendored_doc and re.search(
             r"(?im)^[^#\n]*(?:password|passwd|api[_-]?key|token|secret)[ \t]*=[ \t]*[^\s#]+",
             text,
         ):
@@ -145,8 +145,20 @@ def main() -> int:
         mcp = json.loads((ROOT / ".mcp.json").read_text(encoding="utf-8"))
         for name, entry in mcp.get("mcpServers", {}).items():
             for arg in entry.get("args", []):
-                if isinstance(arg, str) and arg.endswith((".py", ".js")) and not (ROOT / arg).is_file():
-                    failures.append(f"MCP {name} missing local entry: {arg}")
+                if not (isinstance(arg, str) and arg.endswith((".py", ".js"))):
+                    continue
+                if (ROOT / arg).is_file():
+                    continue
+                # An entry the repository deliberately excludes (gitignored build
+                # artifact fetched by the install scripts) cannot be required to
+                # exist in a clean checkout; only flag tracked-or-expected files.
+                ignored = subprocess.run(
+                    ["git", "-C", str(ROOT), "check-ignore", "-q", arg],
+                    capture_output=True,
+                )
+                if ignored.returncode == 0:
+                    continue
+                failures.append(f"MCP {name} missing local entry: {arg}")
 
     # This public repository intentionally avoids publishing personal commit
     # addresses on directly pushed commits. Commits created by GitHub's merge

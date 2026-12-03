@@ -298,9 +298,10 @@ def _kill_tree(proc: subprocess.Popen) -> str:
 def check_command(tool: dict[str, Any], probe: dict[str, Any]) -> dict[str, Any]:
     command = str(tool["command"])
     command_path = repo_path(command)
-    args = list(tool.get("args") or [])
+    args = list(probe.get("args") or tool.get("args") or [])
     timeout = int(probe.get("timeout_ms") or 10000) / 1000.0
     allow_nonzero = bool(probe.get("allow_nonzero"))
+    expected_exit_codes = {int(code) for code in probe.get("expected_exit_codes") or [0]}
     env = os.environ.copy()
     env["PATH"] = str(ROOT / "tools" / "bin") + os.pathsep + str(ROOT / "tools" / "ctf-website" / "bin") + os.pathsep + env.get("PATH", "")
     try:
@@ -353,9 +354,26 @@ def check_command(tool: dict[str, Any], probe: dict[str, Any]) -> dict[str, Any]
                 break
             tail = (tail + chunk)[-65536:]
         output = one_line(tail, limit=1500)
-    if returncode != 0 and not allow_nonzero:
+    # Optional output contract: a probe can require (or forbid) a marker in the merged output.
+    # Normalisation collapses CR/LF and repeated whitespace so multi-line tool banners still match.
+    normalized_output = " ".join(tail.replace("\r", "\n").split())
+    required_output = str(probe.get("output_contains") or "")
+    rejected_output = str(probe.get("output_not_contains") or "")
+    if required_output and required_output not in normalized_output:
+        return {
+            "status": "FAIL",
+            "detail": f"expected output missing: {required_output}; exit={returncode} {output}",
+            "path": str(command_path),
+        }
+    if rejected_output and rejected_output in normalized_output:
+        return {
+            "status": "FAIL",
+            "detail": f"rejected output found: {rejected_output}; exit={returncode} {output}",
+            "path": str(command_path),
+        }
+    if returncode not in expected_exit_codes and not allow_nonzero:
         return {"status": "FAIL", "detail": f"exit={returncode} {output}", "path": str(command_path)}
-    if returncode != 0 and allow_nonzero:
+    if returncode not in expected_exit_codes and allow_nonzero:
         return {
             "status": "FOUND_WITH_WARN",
             "detail": f"exit={returncode} (nonzero allowed) {output}",

@@ -1640,6 +1640,23 @@
       },
       "ai_callable": true,
       "notes": "CLI. 还原小程序工程目录（wxml/wxss/js/json），--unpack-only 只解包，--clear 清理旧产物；加密包要求路径中含 appid。使用仓库便携 Node 24.23.0。"
+    },
+    {
+      "id": "general.wmpf_workbench",
+      "board": "general",
+      "name": "WMPFWorkbench (standalone WeChat mini-program workbench + MCP)",
+      "platforms": [
+        "windows"
+      ],
+      "launch_mode": "gui",
+      "command": "tools\\bin\\wmpf.bat",
+      "args": [],
+      "safe_probe": {
+        "type": "file",
+        "path": "tools\\miniprogram\\wmpf\\wmpf-gui.exe"
+      },
+      "ai_callable": false,
+      "notes": "GUI + MCP. 自带宿主运行 WMPF 运行时（需 386 MB 运行时 5.10.7300.414 放 tools/miniprogram/wmpf/runtime/），可脱离微信启动小程序。MCP 模式：wmpf.bat -mcp http -mcp-port 18767，端点 http://127.0.0.1:18767/mcp，需 Bearer <data/desktop/config.json 里的 mcp_token>；1.0.7 实测 46 个工具（cdp_evaluate/cdp.breakpoint/cdp_events/userscript.*/wxapi.capture/cloud_capture.*/decrypt_wxapkg/export_mini_program 等）。GUI 不要在自动检查里启动。"
     }
   ]
 }

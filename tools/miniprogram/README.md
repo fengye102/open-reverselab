@@ -79,3 +79,62 @@ tools\bin\wedecode.bat out\ --clear
 - `publicLib.wxapkg` 是基础库，不是业务包；没有 appid 无法解密，只能当格式样本
 - 分包必须**先在小程序里跳到对应页面**才会下载落盘，否则只有主包
 - 部分小游戏用 Unity/WASM（`*.wasm` + `wasm.br`），需要走 WASM 反编译路线（jshook binaryen / REA wasm 适配器）
+---
+
+# WMPFWorkbench（微信小程序独立宿主 + 46 个 MCP 工具）
+
+> 上游：https://github.com/yiyihuohuo/WMPFWorkbench-go · Apache-2.0 · Windows x64 only
+> 本目录 154 MB 的 `wmpfgui.exe`/`wmpf-gui.exe` 不入库，按下面的步骤重装。
+
+## 它补的是哪一环
+
+`wxapkg-v1mmwx` / `wedecode` 只解决**静态**（拿到包 → 解密 → 还原代码）。动态那一环（启动、断点、看运行时值、改请求）原本只能靠 Frida 或抓包；这个工作台把 WMPF 运行时宿主化，让小程序**不启动微信**也能跑起来，并把这些能力开成 MCP。
+
+## 安装
+
+```powershell
+# 1) 主程序（约 64 MB 压缩 / 154 MB 解压，不含运行时）
+#    https://github.com/yiyihuohuo/WMPFWorkbench-go/releases/latest → WMPFWorkbench-go-<ver>-win-x64.zip
+#    解压到 tools/miniprogram/wmpf/
+
+# 2) 运行时（约 386 MB，必需；不随主仓库分发）
+#    https://github.com/yiyihuohuo/WMPF-Runtime-5.10.7300.414
+#    整目录放到 tools/miniprogram/wmpf/runtime/5.10.7300.414/
+```
+
+> 运行时版本**锁死**：`hostruntime/validate.go` 校验 `flue.dll`、`wmpf_host_export_x64.dll`、`libamssdk.dll`、`pcyyb_sdk_dll.dll`、`WeChatAppEx.exe` 五个文件的 SHA-256。实测微信桌面端 4.2.0.52 的这份是 **5/5 不匹配**，只有应用宝 PC 携带的 5.10.7300.414 能过校验。没有它：登录 / 搜索 / 启动 / CDP 全部不可用，但 `decrypt_wxapkg` 这类离线能力仍可试。
+
+## 用法
+
+```bat
+:: GUI（扫码登录 → 搜索 → 启动 → DevTools）
+tools\bin\wmpf.bat
+
+:: 无界面 MCP（Streamable HTTP）
+tools\bin\wmpf.bat -mcp http -mcp-port 18767
+```
+
+MCP 端点：`http://127.0.0.1:18767/mcp`（健康检查 `/console/health`），鉴权用
+`Authorization: Bearer <tools/miniprogram/wmpf/data/desktop/config.json 里的 mcp_token>`。
+
+## 1.0.7 实测的 46 个工具（默认全开）
+
+| 组 | 工具 |
+|---|---|
+| CDP | `cdp_connect` `cdp_select` `cdp_evaluate` `cdp_send` `cdp_scripts` `cdp_events` `cdp.breakpoint` `cdp_local_targets` |
+| 运行时 | `launch` `close_runtime` `runtime_status` `jump_mini_program` |
+| 包 | `decrypt_wxapkg` `package.resolve` `export_mini_program` `export_status` `get_app_detail` `index` |
+| 抓包 | `network` `netlog` `fetch` |
+| 微信 API | `wxapi.capture` `wxapi.list` `wxapi.replay` `wxapi.delete` |
+| 云函数 | `cloud_capture.install` `cloud_capture.list` `cloud_capture.replay` `cloud_capture.delete` |
+| 注入 | `userscript.add` `userscript.enable` `userscript.disable` `userscript.reload` `userscript.list` `userscript.remove` |
+| 路由/控制台 | `route.list` `route.navigate` `route.guard` `console.eval` `console.list` |
+| 扫描 | `scan.run` `scan.rules` `scan.report` `extract_api_surface` |
+| 账号 | `login_status` `search_mini_programs` |
+
+## 风险提示（务必先读）
+
+- 需要**扫码登录微信账号**，账号风险自负；登录态只存本机
+- `export_mini_program` 走应用宝远端在线下载任意小程序包，属明确灰色地带
+- 上游自述「仅供学习研究，腾讯要求即删」；本仓库只做本地归档，不转分发
+- GUI 模式不要在自动化检查/无人值守场景里启动（会弹窗、会占单会话锁）

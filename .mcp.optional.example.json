@@ -30,6 +30,13 @@
         "mcp"
       ],
       "env": {}
+    },
+    "wmpf": {
+      "type": "http",
+      "url": "http://127.0.0.1:18767/mcp",
+      "headers": {
+        "Authorization": "Bearer <tools/miniprogram/wmpf/data/desktop/config.json 的 mcp_token>"
+      }
     }
   }
 }

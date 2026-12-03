@@ -347,6 +347,8 @@ Python 脚本应具备：
 
 `notes/<sample_name>_analysis.md`
 
+分析过程中维护运行中任务板 `notes/<sample_name>_tasks.md`（模板：`templates/notes/task-board.md`），每项完成引用工具证据，关键任务未 done 不视为分析完成；结论归档 field-journal。
+
 笔记结构建议：
 
 ```md

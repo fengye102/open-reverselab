@@ -36,6 +36,23 @@
       "env": {
         "JSHOOK_BASE_PROFILE": "search"
       }
+    },
+    "rea": {
+      "command": "D:/code/Github/open-reverselab/.reverselab-local/node/v24.23.0/node.exe",
+      "args": [
+        "D:/code/Github/open-reverselab/.reverselab-local/rea/node_modules/rea-agents/scripts/rea.mjs",
+        "mcp"
+      ],
+      "env": {
+        "REA_MCP_TOOL_CATALOG_PROFILE": "hot-cold",
+        "REA_OBJDUMP_COMMAND": "D:/code/Github/open-reverselab/tools/common/msys64/ucrt64/bin/objdump.exe",
+        "REA_RIZIN_COMMAND": "D:/code/Github/open-reverselab/tools/windows/Cutter/Cutter-v2.5.0-Windows-x86_64/rizin.exe",
+        "REA_ILSPY_CMD_PATH": "D:/code/Github/open-reverselab/tools/windows/ILSpyCmd/ilspycmd.exe",
+        "REA_ADB_PATH": "D:/code/Github/open-reverselab/tools/android/sdk/platform-tools/adb.exe",
+        "REA_YARA_COMMAND": "D:/code/Github/open-reverselab/tools/windows/yara/yara64.exe",
+        "REA_BINWALK_COMMAND": "D:/code/Github/open-reverselab/tools/bin/binwalk.bat",
+        "REA_PWNTOOLS_PYTHON": "D:/code/Github/open-reverselab/tools/common/venvs/reverse_py312/Scripts/python.exe"
+      }
     }
   }
 }

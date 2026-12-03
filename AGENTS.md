@@ -20,12 +20,25 @@
 - 如果需要执行命令、运行脚本、调用工具、分析文件，可以主动进行。
 - 对破坏性操作要保留原始文件，优先复制样本再操作。
 - 所有结论必须说明证据来源，不能凭空猜测。
+- 界面设计极简约束（非必要不添加文字）：严禁在空状态堆砌欢迎词、解释段落与示例提示词气泡，界面仅保留核心功能 ID、目标标签与操作控件。
+
+## 工具 profile 与可选工具
+
+MCP 服务器默认 `legacy`（全部工具，行为不变）。按任务设置 `REVERSELAB_PROFILE`：
+`common` / `ctf` / `pe` / `apk` / `general`。
+
+- 遇到 .NET / WASM / pcap，优先使用原生适配器（`dotnet_metadata` / `pcap_summary` /
+  `wasm_info`）；它们需要外部的 ilspycmd / tshark / WABT 时，缺失统一返回
+  `missing_engine` 信封。
+- **不要**把缺失当成空结果，也不要写成“未发现”；否则会把环境问题误判成样本结论。
+- 能力矩阵以 `docs/capability-matrix.md` 为准（由 registry 生成）。
+- 新工具必须声明 profile 与 target format，并返回统一信封；否则不计入能力矩阵。
 
 ## Web CTF 知识库
 
 做 Web/CTF 目标分析时，**必须先查知识库再动手**：
 
-1. **读攻击网** — `kb/ctf-website/techniques/attack-network.md`，了解所有攻击路径和分叉
+1. **按策略读网络图** — red 读 `kb/red/ctf-website/techniques/attack-network.md`，blue 读 `kb/blue/ctf-website/techniques/defense-network.md`；both 的两方分别沿自己的网络图选择路径。
 2. **按信号查技术文件** — 每发现一个信号（JWT、SQLi、SSRF...）立即调用 MCP `kb_router` 或:
    ```bash
    python scripts/ctf-website/kb_router.py "发现的信号描述"
@@ -59,7 +72,7 @@
 
 分析 Android APK/DEX 时，**必须先查知识库再动手**：
 
-1. **读攻击网** — `kb/apk-reverse/techniques/attack-network.md`，了解 APK 逆向的全部分析路径和交叉连接
+1. **按策略读网络图** — red 读 `kb/red/apk-reverse/techniques/attack-network.md`，blue 读 `kb/blue/apk-reverse/techniques/defense-network.md`；both 的两方分别沿自己的网络图选择路径。
 2. **按信号查技术文件** — 每发现一个信号（加密、混淆、壳、native、网络协议...）立即调用 MCP `kb_router` 搜索，board 指定 `apk-reverse`：
    ```
    MCP: kb_router(query="加密", board="apk-reverse")
@@ -72,7 +85,7 @@
 
 分析 Windows PE/二进制时，**必须先查知识库再动手**：
 
-1. **读攻击网** — `kb/pe-reverse/techniques/attack-network.md`，了解 PE 分析的全部路径（triage→static→dynamic→crypto→IOC→YARA→patch→免杀）
+1. **按策略读网络图** — red 读 `kb/red/pe-reverse/techniques/attack-network.md`，blue 读 `kb/blue/pe-reverse/techniques/defense-network.md`；both 的两方分别沿自己的网络图选择路径。
 2. **按信号查技术文件** — 每发现一个信号（壳、反调试、加密、注入、AOB...）立即调用 MCP `kb_router` 搜索，board 指定 `pe-reverse`：
    ```
    MCP: kb_router(query="脱壳", board="pe-reverse")
@@ -85,7 +98,7 @@
 
 分析密码算法/协议/游戏作弊/固件/硬件/无线电/AI 安全时，**必须先查知识库再动手**：
 
-1. **读攻击网** — `kb/general/techniques/attack-network.md`，了解跨领域分析的全部路径和交叉连接
+1. **按策略读网络图** — red 读 `kb/red/general/techniques/attack-network.md`，blue 读 `kb/blue/general/techniques/defense-network.md`；both 的两方分别沿自己的网络图选择路径。
 2. **按信号查技术文件** — 每发现一个信号（加密算法、协议格式、PRNG、反作弊...）立即调用 MCP `kb_router` 搜索，board 指定 `general`：
    ```
    MCP: kb_router(query="PRNG", board="general")
@@ -383,3 +396,71 @@ Python 脚本应具备：
 
 ## 13. Final Conclusion
 ```
+
+---
+
+## 环境快照协议（protocol_version: 1）
+
+每次新会话 / 新立项开始时，先按以下路由处理本机环境快照（纯提示词协议，无脚本依赖）：
+
+1. **检查** `~/.open-reverselab/env/env.md`（Windows 为 `%USERPROFILE%\.open-reverselab\env\env.md`；可用环境变量 `REVERSELAB_ENV_DIR` 覆盖目录）。
+2. **读取 front-matter**（文件顶部 YAML）：
+   - `protocol_version == 1` 且 `probe_time` 距今 ≤ 7 天 → 直接读取 env.md 全文，进入任务。
+   - 文件不存在 / 已过期（> 7 天）/ `protocol_version` 不匹配 → 执行下方探测流程，重新生成 env.md 后再读取。
+3. env.md 是本机级快照，**跨项目共享**：只写入上述本机路径，禁止写入仓库内任何位置；内容含本机信息，不得提交到公开仓库。
+4. 同一次会话内后续直接读取，不再重复探测；探测完成后用同样规则更新本机 env.md。
+
+### 探测流程（AI 自行执行，只读、单项失败不中断、总耗时 ≤ 1 分钟）
+
+用可用工具（PowerShell / bash / python 等）逐项收集，写入 env.md：
+
+- **系统**：OS 名称与版本、架构、CPU 型号/核数、内存、磁盘剩余、主机名、区域
+- **开发环境**：python/pip、node/npm、go、rustc/cargo、java、dotnet、PowerShell、git、docker 等（有则版本，无则标注未安装）
+- **逆向工具链**：ghidra、rizin/rz-bin、diec、x64dbg、procmon、pe-bear、frida、jadx、apktool、adb、burp、sqlmap、jwt_tool、gdb、objdump、llvm 等
+- **Python 逆向库**：lief、frida、angr、capstone、keystone、pyelftools、pefile、yara 等
+- **设备**：adb devices（模拟器/真机 serial 与状态）
+- **环境变量（脱敏）**：JAVA_HOME、ANDROID_HOME、ANDROID_SDK_ROOT、PYTHONPATH、GOPATH、CARGO_HOME、LANG/LC_*、HTTP(S)_PROXY
+- **网络**：外网连通性（3 秒超时；失败标记"离线"，不阻塞后续探测）
+- **工作区**：当前项目路径、git 分支与状态
+
+### 环境变量脱敏（强制）
+
+- 变量名匹配 `KEY|TOKEN|SECRET|PASSWORD|AUTH|CREDENTIAL` → 只写 `已设置(脱敏)`，不记录值。
+- `HTTP(S)_PROXY` → 去除 userinfo，格式 `已设置 (http://***:***@host:port)`。
+- 其余环境变量不记录。
+
+### env.md 模板
+
+```markdown
+---
+protocol_version: 1
+probe_time: <ISO8601 时间>
+host: <主机名>
+---
+
+# 本机环境快照 (open-reverseLab)
+
+## 系统
+
+## 开发环境
+
+## 逆向工具链
+
+## Python 逆向库
+
+## 设备
+
+## 环境变量（脱敏）
+
+## 网络
+
+## 工作区
+```
+
+
+## 静态分析后端策略：IDA 优先，Ghidra 备用
+
+- 默认调用 `static_headless_analyze`，自动顺序为 IDA → Ghidra；不要为了常规分析直接指定旧 Ghidra 工具。
+- `sample_full_workup` 默认启用此策略；已有 summary 时复用。`run_static=False` 可跳过静态分析，`run_ghidra=True` 是显式强制 Ghidra 的兼容参数。
+- 使用 `static_summary_*` 读取结果；IDA 缺失或分析失败的原因必须保留在 attempts 中。
+- 保留现有 cases/projects；IDA 使用独立新数据库，不覆盖原样本。配置和使用方式见 `docs/static-analysis-backends.md`。

@@ -4,11 +4,18 @@ on:
   push:
   pull_request:
 
+env:
+  # Windows runners default Python stdout to a legacy codepage (cp1252),
+  # which crashes any script printing CJK/checkmark output. Force UTF-8.
+  PYTHONIOENCODING: utf-8
+
 jobs:
   windows-smoke:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -50,3 +57,35 @@ jobs:
           pip install uv
           uv sync --project tools/skills/mcp/ReverseLabToolsMCP
           uv run --project tools/skills/mcp/ReverseLabToolsMCP python tools/skills/mcp/ReverseLabToolsMCP/reverse_lab_tools_mcp.py --help
+          uv run --project tools/skills/mcp/ReverseLabToolsMCP python tools/skills/mcp/ReverseLabToolsMCP/reverse_lab_tools_mcp.py --profile pe --list-tools
+      - name: Capability matrix drift
+        run: python scripts/misc/gen_capability_matrix.py --check
+      - name: Registry, fallback, and static analysis tests
+        shell: pwsh
+        run: uv run --project tools/skills/mcp/ReverseLabToolsMCP --with pytest python -B -m pytest tests/test_reverselab_registry.py tests/test_reverselab_fallbacks.py tests/test_static_analysis.py tests/test_mcp_profile_registration.py -o addopts= -q -p no:cacheprovider
+      - name: Native fallback verification
+        run: python scripts/misc/verify_engines.py --json reports/misc/engine-verification.json
+
+  desktop:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.14.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: desktop/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+        working-directory: desktop
+      - run: pnpm build
+        working-directory: desktop
+      - name: Goal, pipeline and runtime tests
+        working-directory: desktop
+        run: |
+          node --test src/services/goals/goalManager.test.mjs src/engine/tests/pipeline.test.mjs tests/*.test.mjs
+          node --experimental-strip-types --test tests/*.test.ts

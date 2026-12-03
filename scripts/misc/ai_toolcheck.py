@@ -16,9 +16,11 @@ import hashlib
 import json
 import os
 import re
+import signal
 import shutil
 import subprocess
 import sys
+import tempfile
 from collections import Counter, defaultdict
 from datetime import datetime
 from pathlib import Path
@@ -30,6 +32,87 @@ REGISTRY = ROOT / "tools" / "ai-tool-registry.json"
 REPORT_DIR = ROOT / "reports" / "misc" / "toolcheck"
 USER_PATH_RE = re.compile(r"\b[A-Za-z]:\\Users\\[^\\\s\"']+", re.I)
 UNIX_USER_PATH_RE = re.compile(r"/(?:home|Users)/[^/\s\"']+")
+
+# Tool id -> concrete fix hint shown to newcomers (issue #13).
+INSTALL_HINTS: dict[str, str] = {
+    # Android
+    "android.apktool": r".\scripts\misc\install_tools.ps1 -Android",
+    "android.jadx": r".\scripts\misc\install_tools.ps1 -Android",
+    "android.uber_apk_signer": r".\scripts\misc\install_tools.ps1 -Android",
+    "android.frida_server_x86_64": r".\scripts\android\install_frida_server.ps1",
+    # Windows
+    "windows.pe_bear": r".\scripts\misc\install_tools.ps1 -Windows",
+    "windows.procmon": r".\scripts\misc\install_tools.ps1 -Windows",
+    "windows.cutter": r".\scripts\misc\install_tools.ps1 -Windows",
+    "windows.hxd": "手动安装 HxD（https://mh-nexus.de/en/downloads.php?product=HxD20），装到 tools/windows/HxD/",
+    # CTF (git/pip)
+    "ctf.sqlmap": r".\scripts\misc\install_tools.ps1 -CTF",
+    "ctf.dirsearch": r".\scripts\misc\install_tools.ps1 -CTF（依赖安装失败可重试 pip install -r tools/ctf-website/dirsearch/requirements.txt）",
+    "ctf.jwt_tool": r".\scripts\misc\install_tools.ps1 -CTF（依赖缺失时 pip install pycryptodomex termcolor）",
+    "ctf.tplmap": r".\scripts\misc\install_tools.ps1 -CTF",
+    "ctf.searchsploit": r".\scripts\misc\install_tools.ps1 -CTF",
+    "ctf.nmap": "手动安装 nmap（https://nmap.org/download.html），安装后确保 nmap 在 PATH 中",
+    "ctf.feroxbuster": "手动安装 feroxbuster（https://github.com/epi052/feroxbuster/releases），二进制放到 tools/ctf-website/bin/",
+    "ctf.burp.jar": "手动下载 Burp Suite（https://portswigger.net/burp/releases），jar 放到 tools/ctf-website/burp/",
+    "ctf.burp.wrapper": "先安装 ctf.burp.jar，再运行 .\\scripts\\misc\\install_tools.ps1 -CTF",
+    # Go tools
+    "ctf.ffuf": r".\scripts\misc\install_tools.ps1 -GoTools",
+    "ctf.gobuster": r".\scripts\misc\install_tools.ps1 -GoTools",
+    "ctf.httpx": r".\scripts\misc\install_tools.ps1 -GoTools",
+    "ctf.nuclei": r".\scripts\misc\install_tools.ps1 -GoTools",
+    "ctf.katana": r".\scripts\misc\install_tools.ps1 -GoTools",
+    # misc wrappers / python tools
+    "misc.ai_context": r".\scripts\misc\bootstrap.ps1 -Force",
+    "misc.ai_tool": r".\scripts\misc\bootstrap.ps1 -Force",
+    "misc.ai_finding": r".\scripts\misc\bootstrap.ps1 -Force",
+    "misc.ai_toolcheck": r".\scripts\misc\bootstrap.ps1 -Force",
+    "misc.mitmproxy_capture": "依赖 mitmproxy：pip install mitmproxy 后重试",
+    "misc.proxy_pool": "检查 Python 与网络后重试（tools/proxy_pool/proxy_pool.py）",
+    "misc.proxy_pipeline": "检查 Python 与网络后重试（tools/proxy-pipeline/pipeline.py）",
+    "misc.proxy_test": "检查 Python 与网络后重试（tools/proxy_pool/test_proxy.py）",
+    # System prerequisites
+    "system.python": "安装 Python 3.10+（勾选 Add python.exe to PATH）：https://www.python.org/downloads/windows/",
+    "system.node": "安装 Node.js LTS：https://nodejs.org/",
+    "system.java": "安装 JDK 17+：https://adoptium.net/",
+    "system.rg": "安装 ripgrep：winget install BurntSushi.ripgrep.MSVC",
+    "system.curl": "Windows 10+ 自带 curl；缺失时 winget install curl.curl",
+    "system.git": "安装 Git：https://git-scm.com/download/win",
+    "system.go": "安装 Go：https://go.dev/dl/",
+    "system.docker": "安装 Docker Desktop：https://www.docker.com/products/docker-desktop/",
+}
+
+BOARD_FALLBACK_HINTS: dict[str, str] = {
+    "android": r".\scripts\misc\install_tools.ps1 -Android",
+    "windows": r".\scripts\misc\install_tools.ps1 -Windows",
+    "ctf-website": r".\scripts\misc\install_tools.ps1 -CTF",
+    "common": r".\scripts\misc\install_tools.ps1 -Common",
+    "misc": r".\scripts\misc\bootstrap.ps1 -Force",
+}
+
+
+def build_suggestions(results: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """One actionable fix hint per broken (bad/warn) tool, for newcomers."""
+    suggestions: list[dict[str, Any]] = []
+    for result in results:
+        status = str(result.get("status") or "")
+        if status in {"FOUND", "SKIPPED"}:
+            continue
+        tool_id = str(result.get("id") or "")
+        hint = INSTALL_HINTS.get(tool_id) or BOARD_FALLBACK_HINTS.get(str(result.get("board") or ""))
+        if not hint:
+            hint = f"检查 tools/ai-tool-registry.json 中 {tool_id} 的配置，或重新运行安装脚本"
+        suggestions.append(
+            {
+                "id": tool_id,
+                "board": result.get("board"),
+                "name": result.get("name"),
+                "status": status,
+                # full detail, no truncation: CI logs need the real traceback
+                "detail": str(result.get("detail") or ""),
+                "suggestion": hint,
+            }
+        )
+    return suggestions
 
 
 def current_platform() -> str:
@@ -169,10 +252,53 @@ def check_file(tool: dict[str, Any], probe: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _kill_tree(proc: subprocess.Popen) -> str:
+    """Kill the probe and any children it spawned.
+
+    A wrapper (`.bat`, venv launcher) may start the real tool as a grandchild; killing only the
+    direct child leaves the tool running and holding inherited handles.
+    """
+    if os.name == "nt":
+        try:
+            result = subprocess.run(
+                ["taskkill", "/F", "/T", "/PID", str(proc.pid)],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=5,
+            )
+            if result.returncode == 0:
+                return ""
+            cleanup_error = f"taskkill exited {result.returncode}: {one_line(result.stderr or result.stdout, 240)}"
+        except subprocess.TimeoutExpired:
+            cleanup_error = "taskkill exceeded its 5 second cleanup deadline"
+        except OSError as exc:
+            cleanup_error = f"taskkill failed to start: {exc}"
+        if proc.poll() is None:
+            try:
+                proc.kill()
+            except OSError as exc:
+                cleanup_error += f"; direct process kill failed: {exc}"
+        return cleanup_error
+
+    if proc.poll() is None:
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except (ProcessLookupError, PermissionError, OSError) as exc:
+            if proc.poll() is None:
+                try:
+                    proc.kill()
+                except OSError as kill_exc:
+                    return f"process-group kill failed: {exc}; direct process kill failed: {kill_exc}"
+            return f"process-group kill failed; used direct process fallback: {exc}"
+    return ""
+
+
 def check_command(tool: dict[str, Any], probe: dict[str, Any]) -> dict[str, Any]:
     command = str(tool["command"])
     command_path = repo_path(command)
-    args = list(probe["args"] if "args" in probe else (tool.get("args") or []))
+    args = list(probe.get("args") or tool.get("args") or [])
     timeout = int(probe.get("timeout_ms") or 10000) / 1000.0
     allow_nonzero = bool(probe.get("allow_nonzero"))
     expected_exit_codes = {int(code) for code in probe.get("expected_exit_codes") or [0]}
@@ -180,48 +306,80 @@ def check_command(tool: dict[str, Any], probe: dict[str, Any]) -> dict[str, Any]
     env["PATH"] = str(ROOT / "tools" / "bin") + os.pathsep + str(ROOT / "tools" / "ctf-website" / "bin") + os.pathsep + env.get("PATH", "")
     try:
         argv = command_argv(command, args)
-        proc = subprocess.run(
-            argv,
-            cwd=str(ROOT),
-            env=env,
-            text=True,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            timeout=timeout,
-            shell=False,
-        )
     except FileNotFoundError as exc:
         return {"status": "MISSING", "detail": str(exc), "path": str(command_path)}
-    except PermissionError as exc:
-        return {"status": "FAIL", "detail": str(exc), "path": str(command_path)}
-    except subprocess.TimeoutExpired:
-        return {"status": "TIMEOUT", "detail": f"probe timed out after {timeout:.1f}s", "path": str(command_path)}
-    raw_output = (proc.stdout or "") + " " + (proc.stderr or "")
-    normalized_output = " ".join(raw_output.replace("\r", "\n").split())
-    output = one_line(raw_output)
+    # Capture into a file rather than a pipe. A grandchild that inherits a pipe handle keeps it
+    # open after the direct child exits, and the read then blocks forever - one misbehaving probe
+    # would stall the whole check instead of reporting TIMEOUT.
+    with tempfile.TemporaryFile(mode="w+", encoding="utf-8", errors="replace") as sink:
+        try:
+            proc = subprocess.Popen(
+                argv,
+                cwd=str(ROOT),
+                env=env,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                stdin=subprocess.DEVNULL,
+                stdout=sink,
+                stderr=subprocess.STDOUT,
+                shell=False,
+                start_new_session=(os.name != "nt"),
+            )
+        except FileNotFoundError as exc:
+            return {"status": "MISSING", "detail": str(exc), "path": str(command_path)}
+        except PermissionError as exc:
+            return {"status": "FAIL", "detail": str(exc), "path": str(command_path)}
+        try:
+            returncode = proc.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            cleanup_error = _kill_tree(proc)
+            try:
+                proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                try:
+                    proc.kill()
+                    proc.wait(timeout=1)
+                except (OSError, subprocess.TimeoutExpired) as exc:
+                    cleanup_error = "; ".join(filter(None, [cleanup_error, f"failed to reap probe: {exc}"]))
+            detail = f"probe timed out after {timeout:.1f}s"
+            if cleanup_error:
+                detail += f"; cleanup: {cleanup_error}"
+            return {"status": "TIMEOUT", "detail": detail, "path": str(command_path)}
+        sink.seek(0)
+        tail = ""
+        while True:
+            chunk = sink.read(65536)
+            if not chunk:
+                break
+            tail = (tail + chunk)[-65536:]
+        output = one_line(tail, limit=1500)
+    # Optional output contract: a probe can require (or forbid) a marker in the merged output.
+    # Normalisation collapses CR/LF and repeated whitespace so multi-line tool banners still match.
+    normalized_output = " ".join(tail.replace("\r", "\n").split())
     required_output = str(probe.get("output_contains") or "")
     rejected_output = str(probe.get("output_not_contains") or "")
     if required_output and required_output not in normalized_output:
         return {
             "status": "FAIL",
-            "detail": f"expected output missing: {required_output}; exit={proc.returncode} {output}",
+            "detail": f"expected output missing: {required_output}; exit={returncode} {output}",
             "path": str(command_path),
         }
     if rejected_output and rejected_output in normalized_output:
         return {
             "status": "FAIL",
-            "detail": f"rejected output found: {rejected_output}; exit={proc.returncode} {output}",
+            "detail": f"rejected output found: {rejected_output}; exit={returncode} {output}",
             "path": str(command_path),
         }
-    if proc.returncode not in expected_exit_codes and not allow_nonzero:
-        return {"status": "FAIL", "detail": f"exit={proc.returncode} {output}", "path": str(command_path)}
-    if proc.returncode not in expected_exit_codes and allow_nonzero:
+    if returncode not in expected_exit_codes and not allow_nonzero:
+        return {"status": "FAIL", "detail": f"exit={returncode} {output}", "path": str(command_path)}
+    if returncode not in expected_exit_codes and allow_nonzero:
         return {
             "status": "FOUND_WITH_WARN",
-            "detail": f"exit={proc.returncode} (nonzero allowed) {output}",
+            "detail": f"exit={returncode} (nonzero allowed) {output}",
             "path": str(command_path),
         }
-    return {"status": "FOUND", "detail": f"exit={proc.returncode} {output}", "path": str(command_path)}
+    return {"status": "FOUND", "detail": f"exit={returncode} {output}", "path": str(command_path)}
 
 
 def check_tool(tool: dict[str, Any]) -> dict[str, Any]:
@@ -258,6 +416,22 @@ def check_tool(tool: dict[str, Any]) -> dict[str, Any]:
         "ai_callable": bool(tool.get("ai_callable")),
         **result,
     }
+
+
+def apply_optional_policy(tools: list[dict[str, Any]], results: list[dict[str, Any]], *, strict: bool) -> None:
+    """Keep optional-tool failures nonfatal unless the caller requested strict mode."""
+
+    if strict:
+        return
+    for tool, result in zip(tools, results):
+        if not tool.get("optional"):
+            continue
+        if result["status"] == "MISSING":
+            result["status"] = "SKIPPED"
+            result["detail"] = f"optional: {result.get('detail', '')}".strip()
+        elif result["status"] in {"FAIL", "TIMEOUT"}:
+            result["status"] = "FOUND_WITH_WARN"
+            result["detail"] = f"optional: {result.get('detail', '')}".strip()
 
 
 def render_md(payload: dict[str, Any]) -> str:
@@ -297,6 +471,29 @@ def render_md(payload: dict[str, Any]) -> str:
         )
     lines += [
         "",
+        "## Next Steps",
+        "",
+    ]
+    suggestions = payload.get("suggestions") or []
+    if suggestions:
+        lines += [
+            "缺失或异常的工具按下面建议处理（Windows PowerShell）：",
+            "",
+            "| Tool | Status | Suggestion |",
+            "|---|---:|---|",
+        ]
+        for s in suggestions:
+            suggestion = str(s.get("suggestion", "")).replace("|", "\\|")
+            lines.append(f"| {s.get('name') or s.get('id')} | {s.get('status')} | {suggestion} |")
+    else:
+        skipped = [r for r in payload["results"] if r.get("status") == "SKIPPED"]
+        if skipped:
+            names = ", ".join(str(r.get("name") or r.get("id")) for r in skipped)
+            lines += [f"没有阻断性错误；以下可选工具未安装或未检查：{names}。"]
+        else:
+            lines += ["所有工具状态正常，无需处理。"]
+    lines += [
+        "",
         "## No-popup rule",
         "",
         "Entries with `launch_mode=gui` are verified by file existence/hash only and are never launched by this check.",
@@ -305,10 +502,18 @@ def render_md(payload: dict[str, Any]) -> str:
 
 
 def main(argv: list[str]) -> int:
+    # Windows consoles/CI runners may use a legacy codepage (cp1252/cp936);
+    # our suggestions contain CJK text, so force UTF-8 stdout/stderr.
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except (AttributeError, ValueError):
+        pass
     ap = argparse.ArgumentParser()
     ap.add_argument("--registry", default=str(REGISTRY))
     ap.add_argument("--out-dir", default=str(REPORT_DIR))
     ap.add_argument("--board", action="append", help="Limit to one board; can repeat")
+    ap.add_argument("--strict", action="store_true", help="treat missing optional tools as failures")
     args = ap.parse_args(argv)
 
     registry_path = Path(args.registry)
@@ -319,6 +524,8 @@ def main(argv: list[str]) -> int:
         tools = [t for t in tools if t.get("board") in boards]
 
     results = [check_tool(t) for t in tools]
+    # Optional external tools (tshark, ilspycmd, WABT) are nonfatal by default.
+    apply_optional_policy(tools, results, strict=args.strict)
     bad_status = {"MISSING", "FAIL", "TIMEOUT"}
     warn_status = {"FOUND_WITH_WARN"}
     found_status = {"FOUND", *warn_status}
@@ -339,6 +546,7 @@ def main(argv: list[str]) -> int:
         "bad": bad,
         "boards": {board: dict(counts) for board, counts in board_counts.items()},
         "results": results,
+        "suggestions": build_suggestions(results),
     }
     payload = sanitize_payload(payload, ROOT)
 
@@ -358,6 +566,17 @@ def main(argv: list[str]) -> int:
         "Json": sanitize_text(str(json_path), ROOT),
         "Markdown": sanitize_text(str(md_path), ROOT),
     }
+    suggestions = payload.get("suggestions") or []
+    if suggestions:
+        summary["NextSteps"] = [
+            {
+                "Tool": s.get("name") or s.get("id"),
+                "Status": s.get("status"),
+                "Detail": s.get("detail"),
+                "Suggestion": s.get("suggestion"),
+            }
+            for s in suggestions
+        ]
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     return 0 if overall == "PASS" else 1
 

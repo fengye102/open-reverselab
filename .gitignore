@@ -14,11 +14,8 @@
 .reverselab-local/
 /work/
 dist/
-tmp/ReverseLab-GUI-*/
-tmp/**
-!tmp/
+tmp/*
 !tmp/.gitkeep
-SECURITY.md
 
 # Python / Node caches
 .pytest_cache/
@@ -122,12 +119,27 @@ tools/windows/ILSpyCmd/
 
 # Local agent / IDE config (not part of public release)
 .codex/
+.reasonix/
 .claude/settings.local.json
 .serena/
 .local/
+.workbuddy/
+
+# Machine-level env snapshot (AI-generated per AGENTS.md protocol; lives in user home, never commit)
+.open-reverselab/
+.reverselab/
+
+# Nested standalone project (has its own git repo; not part of open-reverseLab)
+open-city-ai/
+
+# Local build-generated site asset (tracked in repo; ignored via skip-worktree locally)
+site/public/assets/social-preview.png
 
 # Generated reports (may contain machine paths); keep README stubs
 reports/**
 !reports/**/
 !reports/**/README.md
 !reports/**/.gitkeep
+
+# Wrangler local cache
+.wrangler/

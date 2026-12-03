@@ -93,6 +93,17 @@ def test_proxy_pipeline_external_probe_is_warning_on_connectivity_failure():
 
     assert tool["safe_probe"]["allow_nonzero"] is True
 
+def test_optional_tool_policy_skips_missing_by_default_but_fails_in_strict_mode():
+    tools = [{"id": "misc.wabt", "optional": True}]
+    default_result = {"status": "MISSING", "detail": "not found"}
+    strict_result = {"status": "MISSING", "detail": "not found"}
+
+    ai_toolcheck.apply_optional_policy(tools, [default_result], strict=False)
+    ai_toolcheck.apply_optional_policy(tools, [strict_result], strict=True)
+
+    assert default_result["status"] == "SKIPPED"
+    assert strict_result["status"] == "MISSING"
+
 
 def test_render_md_includes_board_summary():
     payload = {

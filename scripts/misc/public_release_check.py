@@ -15,6 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 TEXT_EXTS = {".md", ".py", ".ps1", ".json", ".toml", ".yaml", ".yml", ".js", ".txt", ".env"}
+DESKTOP_TEXT_EXTS = {".ts", ".tsx", ".mjs", ".rs", ".vue", ".css", ".html", ".svg"}
 SECRET_PATTERNS = {
     "private key": re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
     "GitHub token": re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}\b"),
@@ -94,7 +95,7 @@ def main() -> int:
         if not is_allowed_public_skeleton(rel):
             failures.append(f"local evidence or workspace artifact must not be public: {rel}")
             continue
-        if path.suffix.lower() not in TEXT_EXTS and path.name not in {"LICENSE", ".env.example"}:
+        if path.suffix.lower() not in TEXT_EXTS | DESKTOP_TEXT_EXTS and path.name not in {"LICENSE", ".env.example"}:
             continue
         rel_posix = rel.as_posix()
         is_vendored_doc = any(rel_posix.startswith(prefix) for prefix in VENDORED_DOC_PREFIXES)
@@ -111,7 +112,7 @@ def main() -> int:
         # token/key patterns enabled everywhere, but apply assignment heuristics
         # only to executable/config content to avoid treating examples as leaks.
         rel_parts = rel.parts
-        if "kb" not in rel_parts and rel_posix not in KB_DERIVED_FILES and not is_vendored_doc and re.search(
+        if path.suffix.lower() in TEXT_EXTS and "kb" not in rel_parts and rel_posix not in KB_DERIVED_FILES and re.search(
             r"(?im)^[^#\n]*(?:password|passwd|api[_-]?key|token|secret)[ \t]*=[ \t]*[^\s#]+",
             text,
         ):
@@ -148,16 +149,24 @@ def main() -> int:
                     failures.append(f"MCP {name} missing local entry: {arg}")
 
     # This public repository intentionally avoids publishing personal commit
-    # addresses. Contributors can override this locally only when they have
-    # explicitly chosen to publish their address.
+    # addresses on directly pushed commits. Commits created by GitHub's merge
+    # machinery (squash/rebase merge, committer web-flow) keep the PR author's
+    # own address, which is that contributor's choice and outside this
+    # repository's push hygiene, so the rule does not apply to them.
     if not scoped:
         author_email = subprocess.check_output(
             ["git", "-C", str(ROOT), "log", "-1", "--format=%ae"],
             text=True,
             encoding="utf-8",
         ).strip()
+        committer_email = subprocess.check_output(
+            ["git", "-C", str(ROOT), "log", "-1", "--format=%ce"],
+            text=True,
+            encoding="utf-8",
+        ).strip()
         if (
             author_email
+            and "noreply" not in committer_email.lower()
             and "noreply" not in author_email.lower()
             and os.environ.get("ALLOW_PUBLIC_COMMIT_EMAIL") != "1"
         ):

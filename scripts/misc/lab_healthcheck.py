@@ -89,7 +89,7 @@ def main() -> int:
         if not (ROOT / rel).is_file():
             failures.append(f"missing core file: {rel}")
 
-    for path in ROOT.rglob("*.py"):
+    for path in iter_python_sources():
         if not should_compile_source(path):
             continue
         try:

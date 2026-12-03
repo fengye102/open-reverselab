@@ -143,3 +143,8 @@ reports/**
 
 # Wrangler local cache
 .wrangler/
+
+tools/miniprogram/**
+!tools/miniprogram/**/
+!tools/miniprogram/**/README.md
+!tools/miniprogram/**/.gitkeep

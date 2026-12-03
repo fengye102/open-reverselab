@@ -163,7 +163,9 @@
         "type": "command",
         "args": [],
         "timeout_ms": 30000,
-        "expected_exit_codes": [1],
+        "expected_exit_codes": [
+          1
+        ],
         "output_contains": "Headless Analyzer Usage",
         "output_not_contains": "Module manifest file error"
       },
@@ -216,10 +218,14 @@
       "id": "common.radare2",
       "board": "common",
       "name": "radare2",
-      "platforms": ["windows"],
+      "platforms": [
+        "windows"
+      ],
       "launch_mode": "cli",
       "command": "tools\\bin\\r2.bat",
-      "args": ["-v"],
+      "args": [
+        "-v"
+      ],
       "safe_probe": {
         "type": "command",
         "timeout_ms": 10000
@@ -231,10 +237,14 @@
       "id": "common.rabin2",
       "board": "common",
       "name": "rabin2",
-      "platforms": ["windows"],
+      "platforms": [
+        "windows"
+      ],
       "launch_mode": "cli",
       "command": "tools\\bin\\rabin2.bat",
-      "args": ["-v"],
+      "args": [
+        "-v"
+      ],
       "safe_probe": {
         "type": "command",
         "timeout_ms": 10000
@@ -246,10 +256,14 @@
       "id": "common.rasm2",
       "board": "common",
       "name": "rasm2",
-      "platforms": ["windows"],
+      "platforms": [
+        "windows"
+      ],
       "launch_mode": "cli",
       "command": "tools\\bin\\rasm2.bat",
-      "args": ["-v"],
+      "args": [
+        "-v"
+      ],
       "safe_probe": {
         "type": "command",
         "timeout_ms": 10000
@@ -261,10 +275,14 @@
       "id": "common.radiff2",
       "board": "common",
       "name": "radiff2",
-      "platforms": ["windows"],
+      "platforms": [
+        "windows"
+      ],
       "launch_mode": "cli",
       "command": "tools\\bin\\radiff2.bat",
-      "args": ["-v"],
+      "args": [
+        "-v"
+      ],
       "safe_probe": {
         "type": "command",
         "timeout_ms": 10000
@@ -276,10 +294,14 @@
       "id": "common.rahash2",
       "board": "common",
       "name": "rahash2",
-      "platforms": ["windows"],
+      "platforms": [
+        "windows"
+      ],
       "launch_mode": "cli",
       "command": "tools\\bin\\rahash2.bat",
-      "args": ["-v"],
+      "args": [
+        "-v"
+      ],
       "safe_probe": {
         "type": "command",
         "timeout_ms": 10000
@@ -291,14 +313,20 @@
       "id": "common.rax2",
       "board": "common",
       "name": "rax2",
-      "platforms": ["windows"],
+      "platforms": [
+        "windows"
+      ],
       "launch_mode": "cli",
       "command": "tools\\bin\\rax2.bat",
-      "args": ["-v"],
+      "args": [
+        "-v"
+      ],
       "safe_probe": {
         "type": "command",
         "timeout_ms": 10000,
-        "expected_exit_codes": [1]
+        "expected_exit_codes": [
+          1
+        ]
       },
       "ai_callable": true,
       "notes": "Portable radare2 companion pinned to the repository toolchain."
@@ -307,10 +335,14 @@
       "id": "common.r2pm",
       "board": "common",
       "name": "r2pm",
-      "platforms": ["windows"],
+      "platforms": [
+        "windows"
+      ],
       "launch_mode": "cli",
       "command": "tools\\bin\\r2pm.bat",
-      "args": ["-v"],
+      "args": [
+        "-v"
+      ],
       "safe_probe": {
         "type": "command",
         "timeout_ms": 10000
@@ -322,10 +354,14 @@
       "id": "common.pwn",
       "board": "common",
       "name": "Pwntools CLI",
-      "platforms": ["windows"],
+      "platforms": [
+        "windows"
+      ],
       "launch_mode": "cli",
       "command": "tools\\bin\\pwn.bat",
-      "args": ["version"],
+      "args": [
+        "version"
+      ],
       "safe_probe": {
         "type": "command",
         "timeout_ms": 10000
@@ -336,10 +372,14 @@
       "id": "common.checksec",
       "board": "common",
       "name": "Pwntools checksec",
-      "platforms": ["windows"],
+      "platforms": [
+        "windows"
+      ],
       "launch_mode": "cli",
       "command": "tools\\bin\\checksec.bat",
-      "args": ["--help"],
+      "args": [
+        "--help"
+      ],
       "safe_probe": {
         "type": "command",
         "timeout_ms": 10000
@@ -350,10 +390,14 @@
       "id": "common.strings",
       "board": "common",
       "name": "GNU strings",
-      "platforms": ["windows"],
+      "platforms": [
+        "windows"
+      ],
       "launch_mode": "cli",
       "command": "tools\\bin\\strings.bat",
-      "args": ["--version"],
+      "args": [
+        "--version"
+      ],
       "safe_probe": {
         "type": "command",
         "timeout_ms": 10000
@@ -364,10 +408,14 @@
       "id": "common.objdump",
       "board": "common",
       "name": "GNU objdump",
-      "platforms": ["windows"],
+      "platforms": [
+        "windows"
+      ],
       "launch_mode": "cli",
       "command": "tools\\bin\\objdump.bat",
-      "args": ["--version"],
+      "args": [
+        "--version"
+      ],
       "safe_probe": {
         "type": "command",
         "timeout_ms": 10000
@@ -378,10 +426,14 @@
       "id": "common.readelf",
       "board": "common",
       "name": "GNU readelf",
-      "platforms": ["windows"],
+      "platforms": [
+        "windows"
+      ],
       "launch_mode": "cli",
       "command": "tools\\bin\\readelf.bat",
-      "args": ["--version"],
+      "args": [
+        "--version"
+      ],
       "safe_probe": {
         "type": "command",
         "timeout_ms": 10000
@@ -392,10 +444,14 @@
       "id": "common.nm",
       "board": "common",
       "name": "GNU nm",
-      "platforms": ["windows"],
+      "platforms": [
+        "windows"
+      ],
       "launch_mode": "cli",
       "command": "tools\\bin\\nm.bat",
-      "args": ["--version"],
+      "args": [
+        "--version"
+      ],
       "safe_probe": {
         "type": "command",
         "timeout_ms": 10000
@@ -406,10 +462,14 @@
       "id": "common.file",
       "board": "common",
       "name": "file type detector",
-      "platforms": ["windows"],
+      "platforms": [
+        "windows"
+      ],
       "launch_mode": "cli",
       "command": "tools\\bin\\file.bat",
-      "args": ["--version"],
+      "args": [
+        "--version"
+      ],
       "safe_probe": {
         "type": "command",
         "timeout_ms": 10000
@@ -420,10 +480,14 @@
       "id": "common.make",
       "board": "common",
       "name": "GNU Make",
-      "platforms": ["windows"],
+      "platforms": [
+        "windows"
+      ],
       "launch_mode": "cli",
       "command": "tools\\bin\\make.bat",
-      "args": ["--version"],
+      "args": [
+        "--version"
+      ],
       "safe_probe": {
         "type": "command",
         "timeout_ms": 10000
@@ -434,10 +498,14 @@
       "id": "common.xxd",
       "board": "common",
       "name": "xxd hex dumper",
-      "platforms": ["windows"],
+      "platforms": [
+        "windows"
+      ],
       "launch_mode": "cli",
       "command": "tools\\bin\\xxd.bat",
-      "args": ["-v"],
+      "args": [
+        "-v"
+      ],
       "safe_probe": {
         "type": "command",
         "timeout_ms": 10000
@@ -448,10 +516,14 @@
       "id": "common.gdb",
       "board": "common",
       "name": "GNU GDB",
-      "platforms": ["windows"],
+      "platforms": [
+        "windows"
+      ],
       "launch_mode": "cli",
       "command": "tools\\bin\\gdb.bat",
-      "args": ["--version"],
+      "args": [
+        "--version"
+      ],
       "safe_probe": {
         "type": "command",
         "timeout_ms": 10000
@@ -463,10 +535,14 @@
       "id": "general.binwalk",
       "board": "general",
       "name": "binwalk v3",
-      "platforms": ["windows"],
+      "platforms": [
+        "windows"
+      ],
       "launch_mode": "cli",
       "command": "tools\\bin\\binwalk.bat",
-      "args": ["--version"],
+      "args": [
+        "--version"
+      ],
       "safe_probe": {
         "type": "command",
         "timeout_ms": 10000
@@ -478,10 +554,14 @@
       "id": "general.qemu_x86_64",
       "board": "general",
       "name": "QEMU system x86_64",
-      "platforms": ["windows"],
+      "platforms": [
+        "windows"
+      ],
       "launch_mode": "cli",
       "command": "tools\\bin\\qemu-system-x86_64.bat",
-      "args": ["--version"],
+      "args": [
+        "--version"
+      ],
       "safe_probe": {
         "type": "command",
         "timeout_ms": 10000
@@ -492,10 +572,14 @@
       "id": "general.qemu_arm",
       "board": "general",
       "name": "QEMU system ARM",
-      "platforms": ["windows"],
+      "platforms": [
+        "windows"
+      ],
       "launch_mode": "cli",
       "command": "tools\\bin\\qemu-system-arm.bat",
-      "args": ["--version"],
+      "args": [
+        "--version"
+      ],
       "safe_probe": {
         "type": "command",
         "timeout_ms": 10000
@@ -506,10 +590,14 @@
       "id": "general.qemu_mips",
       "board": "general",
       "name": "QEMU system MIPS",
-      "platforms": ["windows"],
+      "platforms": [
+        "windows"
+      ],
       "launch_mode": "cli",
       "command": "tools\\bin\\qemu-system-mips.bat",
-      "args": ["--version"],
+      "args": [
+        "--version"
+      ],
       "safe_probe": {
         "type": "command",
         "timeout_ms": 10000
@@ -520,10 +608,14 @@
       "id": "general.wasm2wat",
       "board": "general",
       "name": "WABT wasm2wat",
-      "platforms": ["windows"],
+      "platforms": [
+        "windows"
+      ],
       "launch_mode": "cli",
       "command": "tools\\bin\\wasm2wat.bat",
-      "args": ["--version"],
+      "args": [
+        "--version"
+      ],
       "safe_probe": {
         "type": "command",
         "timeout_ms": 10000
@@ -827,10 +919,14 @@
       "id": "android.adb",
       "board": "android",
       "name": "Android Debug Bridge",
-      "platforms": ["windows"],
+      "platforms": [
+        "windows"
+      ],
       "launch_mode": "cli",
       "command": "tools\\bin\\adb.bat",
-      "args": ["version"],
+      "args": [
+        "version"
+      ],
       "safe_probe": {
         "type": "command",
         "timeout_ms": 10000
@@ -841,10 +937,14 @@
       "id": "android.apksigner",
       "board": "android",
       "name": "Android APK signer",
-      "platforms": ["windows"],
+      "platforms": [
+        "windows"
+      ],
       "launch_mode": "cli",
       "command": "tools\\bin\\apksigner.bat",
-      "args": ["version"],
+      "args": [
+        "version"
+      ],
       "safe_probe": {
         "type": "command",
         "timeout_ms": 10000
@@ -855,7 +955,9 @@
       "id": "android.zipalign",
       "board": "android",
       "name": "Android ZIP alignment utility",
-      "platforms": ["windows"],
+      "platforms": [
+        "windows"
+      ],
       "launch_mode": "cli",
       "command": "tools\\bin\\zipalign.bat",
       "args": [],
@@ -874,10 +976,14 @@
       "id": "android.keytool",
       "board": "android",
       "name": "Java key and certificate tool",
-      "platforms": ["windows"],
+      "platforms": [
+        "windows"
+      ],
       "launch_mode": "cli",
       "command": "tools\\bin\\keytool.bat",
-      "args": ["-version"],
+      "args": [
+        "-version"
+      ],
       "safe_probe": {
         "type": "command",
         "timeout_ms": 10000
@@ -894,7 +1000,9 @@
       ],
       "launch_mode": "cli",
       "command": "tools\\bin\\jadx.bat",
-      "args": ["--version"],
+      "args": [
+        "--version"
+      ],
       "safe_probe": {
         "type": "command",
         "timeout_ms": 15000
@@ -939,10 +1047,14 @@
       "id": "android.objection",
       "board": "android",
       "name": "Objection mobile exploration toolkit",
-      "platforms": ["windows"],
+      "platforms": [
+        "windows"
+      ],
       "launch_mode": "cli",
       "command": "tools\\bin\\objection.bat",
-      "args": ["version"],
+      "args": [
+        "version"
+      ],
       "safe_probe": {
         "type": "file",
         "path": "tools\\common\\venvs\\reverse_py312\\Scripts\\objection.exe"
@@ -954,10 +1066,14 @@
       "id": "android.frida",
       "board": "android",
       "name": "Frida CLI",
-      "platforms": ["windows"],
+      "platforms": [
+        "windows"
+      ],
       "launch_mode": "cli",
       "command": "tools\\bin\\frida.bat",
-      "args": ["--version"],
+      "args": [
+        "--version"
+      ],
       "safe_probe": {
         "type": "command",
         "timeout_ms": 10000
@@ -969,10 +1085,14 @@
       "id": "android.frida_ps",
       "board": "android",
       "name": "Frida process enumerator",
-      "platforms": ["windows"],
+      "platforms": [
+        "windows"
+      ],
       "launch_mode": "cli",
       "command": "tools\\bin\\frida-ps.bat",
-      "args": ["--version"],
+      "args": [
+        "--version"
+      ],
       "safe_probe": {
         "type": "command",
         "timeout_ms": 10000
@@ -984,10 +1104,14 @@
       "id": "android.frida_ls_devices",
       "board": "android",
       "name": "Frida device enumerator",
-      "platforms": ["windows"],
+      "platforms": [
+        "windows"
+      ],
       "launch_mode": "cli",
       "command": "tools\\bin\\frida-ls-devices.bat",
-      "args": ["--version"],
+      "args": [
+        "--version"
+      ],
       "safe_probe": {
         "type": "command",
         "timeout_ms": 10000,
@@ -1000,10 +1124,15 @@
       "id": "android.frida_python",
       "board": "android",
       "name": "Frida Python bindings",
-      "platforms": ["windows"],
+      "platforms": [
+        "windows"
+      ],
       "launch_mode": "cli",
       "command": "tools\\bin\\reverse-python.bat",
-      "args": ["-c", "import frida; print(frida.__version__)"],
+      "args": [
+        "-c",
+        "import frida; print(frida.__version__)"
+      ],
       "safe_probe": {
         "type": "command",
         "timeout_ms": 10000,
@@ -1136,7 +1265,10 @@
       ],
       "launch_mode": "cli",
       "command": "tools\\bin\\yara.bat",
-      "args": ["<rules.yar>", "<target_file>"],
+      "args": [
+        "<rules.yar>",
+        "<target_file>"
+      ],
       "safe_probe": {
         "type": "file",
         "path": "tools\\windows\\yara\\yara64.exe"
@@ -1197,7 +1329,10 @@
       ],
       "launch_mode": "cli",
       "command": "tools\\bin\\upx.bat",
-      "args": ["-d", "<packed.exe>"],
+      "args": [
+        "-d",
+        "<packed.exe>"
+      ],
       "safe_probe": {
         "type": "file",
         "path": "tools\\windows\\upx\\upx-5.2.0-win64\\upx.exe"
@@ -1214,7 +1349,13 @@
       ],
       "launch_mode": "cli",
       "command": "tools\\bin\\hashcat.bat",
-      "args": ["-m", "<mode>", "-a", "<attack_mode>", "<hash_file>"],
+      "args": [
+        "-m",
+        "<mode>",
+        "-a",
+        "<attack_mode>",
+        "<hash_file>"
+      ],
       "safe_probe": {
         "type": "file",
         "path": "tools\\windows\\hashcat\\hashcat-7.1.2\\hashcat.exe"
@@ -1231,7 +1372,9 @@
       ],
       "launch_mode": "cli",
       "command": "tools\\bin\\capa.bat",
-      "args": ["<sample.exe>"],
+      "args": [
+        "<sample.exe>"
+      ],
       "safe_probe": {
         "type": "file",
         "path": "tools\\windows\\capa\\capa.exe"
@@ -1248,7 +1391,10 @@
       ],
       "launch_mode": "cli",
       "command": "tools\\bin\\procdump.bat",
-      "args": ["-ma", "<pid|name>"],
+      "args": [
+        "-ma",
+        "<pid|name>"
+      ],
       "safe_probe": {
         "type": "file",
         "path": "tools\\windows\\procdump\\procdump.exe"
@@ -1282,7 +1428,9 @@
       ],
       "launch_mode": "cli",
       "command": "tools\\bin\\die.bat",
-      "args": ["<sample.exe>"],
+      "args": [
+        "<sample.exe>"
+      ],
       "safe_probe": {
         "type": "file",
         "path": "tools\\windows\\die\\die\\diec.exe"
@@ -1449,6 +1597,49 @@
       "ai_callable": true,
       "optional": true,
       "notes": "Optional: enables wasm_info and WABT-based inspection."
+    },
+    {
+      "id": "general.wxapkg_v1mmwx",
+      "board": "general",
+      "name": "wxapkg-v1mmwx (WeChat 4.x mini-program package decryptor)",
+      "platforms": [
+        "windows"
+      ],
+      "launch_mode": "cli",
+      "command": "tools\\bin\\wxapkg.bat",
+      "args": [
+        "info",
+        "<__APP__.wxapkg>",
+        "--appid",
+        "<wxid>"
+      ],
+      "safe_probe": {
+        "type": "file",
+        "path": "tools\\miniprogram\\wxapkg-v1mmwx\\wxapkg_v1mmwx.py"
+      },
+      "ai_callable": true,
+      "notes": "CLI. 解密/解包微信 PC 4.x 的 V1MMWX 加密 wxapkg（子命令 info/decrypt/unpack/extract/batch）。必须提供包所属 appid（wx + 16 hex，通常为 packages 下目录名）。只依赖 pycryptodome，走仓库 venv。"
+    },
+    {
+      "id": "general.wedecode",
+      "board": "general",
+      "name": "wedecode (mini-program source restore)",
+      "platforms": [
+        "windows"
+      ],
+      "launch_mode": "cli",
+      "command": "tools\\bin\\wedecode.bat",
+      "args": [
+        "<wxapkg-or-dir>",
+        "-o",
+        "<out-dir>"
+      ],
+      "safe_probe": {
+        "type": "file",
+        "path": "tools\\miniprogram\\wedecode\\node_modules\\wedecode\\dist\\wedecode.js"
+      },
+      "ai_callable": true,
+      "notes": "CLI. 还原小程序工程目录（wxml/wxss/js/json），--unpack-only 只解包，--clear 清理旧产物；加密包要求路径中含 appid。使用仓库便携 Node 24.23.0。"
     }
   ]
 }
